@@ -868,3 +868,36 @@ textarea {
     grid-column: auto;
   }
 }
+/* Выравнивание содержимого полей по левому краю */
+
+input,
+textarea,
+select {
+  text-align: left;
+}
+
+input[type="date"],
+input[type="time"] {
+  text-align: left;
+}
+
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+.task-fields {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.task-fields label:last-child {
+  grid-column: 1 / -1;
+}
+
+.task-fields input,
+.task-fields select {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+}

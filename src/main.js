@@ -27,7 +27,7 @@ function renderAuth(message = '') {
       <section class="auth-card">
         <div class="brand-mark">М</div>
         <p class="eyebrow">Личное пространство</p>
-        <h1>Мой зелёный план</h1>
+        <h1>Здесь и сейчас</h1>
         <p class="muted">Войди, чтобы открыть свои записи с любого устройства.</p>
         <form id="auth-form">
           <label>Электронная почта<input name="email" type="email" autocomplete="email" required placeholder="name@example.com"></label>

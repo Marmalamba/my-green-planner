@@ -126,8 +126,25 @@ supabase.auth.onAuthStateChange(async (_event, session) => {
   catch (error) { app.innerHTML = `<main class="auth-wrap"><section class="auth-card"><h2>Не удалось загрузить записи</h2><p>${escapeHtml(error.message)}</p></section></main>`; }
 });
 
-const { data: { session } } = await supabase.auth.getSession();
-if (session?.user) {
-  user = session.user;
-  try { await loadEntries(); render(); } catch (error) { renderAuth(error.message); }
-} else renderAuth();
+async function initializeApp() {
+  const { data: { session }, error } = await supabase.auth.getSession();
+
+  if (error) {
+    renderAuth(error.message);
+    return;
+  }
+
+  if (session?.user) {
+    user = session.user;
+    try {
+      await loadEntries();
+      render();
+    } catch (error) {
+      renderAuth(error.message);
+    }
+  } else {
+    renderAuth();
+  }
+}
+
+initializeApp().catch(error => renderAuth(error.message));

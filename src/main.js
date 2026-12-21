@@ -1,3 +1,4 @@
+
 import { createClient } from '@supabase/supabase-js';
 import './style.css';
 
@@ -6,146 +7,457 @@ const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = createClient(supabaseUrl, supabaseKey);
 
 const pages = [
-  ['day', '☀', 'Мой день'], ['events', '▦', 'События и напоминания'],
-  ['photos', '▧', 'Фотодневник'], ['results', '✎', 'Небольшие итоги дня'],
-  ['watched', '▷', 'Что я посмотрела'], ['read', '▤', 'Что я прочитала'],
-  ['done', '✓', 'Что я сделала'], ['projects', '◇', 'Большие дела'],
-  ['utilities', '⌂', 'Оплата коммунальных услуг'], ['archive', '▣', 'Архив']
+  ['day', '☀', 'Мой день'],
+  ['events', '▦', 'События и напоминания'],
+  ['photos', '▧', 'Фотодневник'],
+  ['results', '✎', 'Небольшие итоги дня'],
+  ['watched', '▷', 'Что я посмотрела'],
+  ['read', '▤', 'Что я прочитала'],
+  ['done', '✓', 'Что я сделала'],
+  ['projects', '◇', 'Большие дела'],
+  ['utilities', '⌂', 'Оплата коммунальных услуг'],
+  ['archive', '▣', 'Архив']
 ];
+
+const stages = [
+  ['morning', 'Утро'],
+  ['day', 'День'],
+  ['evening', 'Вечер']
+];
+
 let currentPage = 'day';
 let entries = [];
 let user = null;
 
 const app = document.querySelector('#app');
-const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({
-  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
-}[c]));
+
+const escapeHtml = value =>
+  String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+
+function localDate(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function formatDate(value) {
+  if (!value) return '';
+  const [year, month, day] = value.split('-').map(Number);
+  return new Intl.DateTimeFormat('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    weekday: 'long'
+  }).format(new Date(year, month - 1, day));
+}
+
+function getTasks() {
+  return entries.filter(item =>
+    item.section === 'day' && item.content?.kind === 'task'
+  );
+}
 
 function renderAuth(message = '') {
   app.innerHTML = `
     <main class="auth-wrap">
       <section class="auth-card">
-      <div class="brand-mark">A</div>
-<h1>Здесь и сейчас</h1>
-<p class="eyebrow">Замечай важное. Сохраняй своё.</p>
-<p class="muted">Войди, чтобы открыть свои записи с любого устройства.</p>
-<form id="auth-form">
-          <label>Электронная почта<input name="email" type="email" autocomplete="email" required placeholder="name@example.com"></label>
-          <label>Пароль<input name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Не менее 6 символов"></label>
-          <div class="auth-actions"><button class="primary" type="submit">Войти</button><button class="secondary" type="button" id="signup">Создать аккаунт</button></div>
+        <div class="brand-mark">А</div>
+        <h1>Здесь и сейчас</h1>
+        <p class="eyebrow">Замечай важное. Сохраняй своё.</p>
+        <p class="muted">Войди, чтобы открыть свои записи с любого устройства.</p>
+        <form id="auth-form">
+          <label>Электронная почта
+            <input name="email" type="email" autocomplete="email" required placeholder="name@example.com">
+          </label>
+          <label>Пароль
+            <input name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Не менее 6 символов">
+          </label>
+          <div class="auth-actions">
+            <button class="primary" type="submit">Войти</button>
+            <button class="secondary" type="button" id="signup">Создать аккаунт</button>
+          </div>
         </form>
         <p class="notice" id="auth-message">${escapeHtml(message)}</p>
       </section>
     </main>`;
+
   document.querySelector('#auth-form').addEventListener('submit', async e => {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
+
     const { error } = await supabase.auth.signInWithPassword({
-      email: data.get('email'), password: data.get('password')
+      email: data.get('email'),
+      password: data.get('password')
     });
-    if (error) return renderAuth(error.message);
+
+    if (error) renderAuth(error.message);
   });
+
   document.querySelector('#signup').addEventListener('click', async () => {
     const form = document.querySelector('#auth-form');
-    const email = form.email.value.trim(), password = form.password.value;
+    const email = form.email.value.trim();
+    const password = form.password.value;
+
     if (!email || password.length < 6) {
-      document.querySelector('#auth-message').textContent = 'Укажи почту и пароль не короче 6 символов.';
+      document.querySelector('#auth-message').textContent =
+        'Укажи почту и пароль не короче 6 символов.';
       return;
     }
+
     const { error } = await supabase.auth.signUp({ email, password });
+
     document.querySelector('#auth-message').textContent = error
       ? error.message
       : 'Проверь почту: если подтверждение включено, перейди по ссылке из письма, затем войди.';
   });
 }
 
+function renderTask(item) {
+  const content = item.content || {};
+
+  return `
+    <article class="entry day-task ${content.completed ? 'task-completed' : ''}">
+      <label class="task-check">
+        <input
+          type="checkbox"
+          data-complete="${item.id}"
+          ${content.completed ? 'checked' : ''}
+          aria-label="Отметить выполнение"
+        >
+      </label>
+      <div class="task-info">
+        <h3>${escapeHtml(item.title || 'Без названия')}</h3>
+        ${content.body ? `<p>${escapeHtml(content.body)}</p>` : ''}
+        <small>
+          ${escapeHtml(content.time || 'Время не указано')}
+          · ${escapeHtml(stages.find(s => s[0] === content.stage)?.[1] || 'Без этапа')}
+        </small>
+      </div>
+      <button class="delete" data-delete="${item.id}" aria-label="Удалить задачу">Удалить</button>
+    </article>`;
+}
+
+function renderTaskGroup(title, tasks) {
+  const completed = tasks.filter(task => task.content?.completed).length;
+
+  return `
+    <section class="task-group">
+      <div class="section-head">
+        <h2>${title}</h2>
+        <span>${completed} из ${tasks.length}</span>
+      </div>
+      ${tasks.length
+        ? tasks.map(renderTask).join('')
+        : '<div class="empty">Задач пока нет.</div>'}
+    </section>`;
+}
+
+function renderDay() {
+  const today = localDate();
+  const tasks = getTasks()
+    .filter(task => task.entry_date >= today)
+    .sort((a, b) =>
+      a.entry_date.localeCompare(b.entry_date) ||
+      (a.content?.time || '99:99').localeCompare(b.content?.time || '99:99')
+    );
+
+  const todayTasks = tasks.filter(task => task.entry_date === today);
+  const upcoming = tasks.filter(task => task.entry_date > today);
+
+  const completed = todayTasks.filter(task => task.content?.completed).length;
+  const progress = todayTasks.length
+    ? Math.round(completed / todayTasks.length * 100)
+    : 0;
+
+  const groups = stages.map(([id, label]) => {
+    const group = todayTasks.filter(task => task.content?.stage === id);
+    return renderTaskGroup(label, group);
+  }).join('');
+
+  const dates = [...new Set(upcoming.map(task => task.entry_date))];
+
+  return `
+    <section class="day-progress">
+      <div class="section-head">
+        <h2>План на сегодня</h2>
+        <span>${completed} из ${todayTasks.length} выполнено</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:${progress}%"></div>
+      </div>
+    </section>
+
+    <section class="panel day-panel">
+      <h2>Добавить задачу</h2>
+      <form id="task-form" class="task-form">
+        <label>Что нужно сделать?
+          <input name="title" required maxlength="180" placeholder="Например, сходить в магазин">
+        </label>
+        <div class="task-fields">
+          <label>Дата
+            <input name="entry_date" type="date" value="${today}" required>
+          </label>
+          <label>Время
+            <input name="time" type="time">
+          </label>
+          <label>Этап дня
+            <select name="stage">
+              <option value="morning">Утро</option>
+              <option value="day" selected>День</option>
+              <option value="evening">Вечер</option>
+            </select>
+          </label>
+        </div>
+        <label>Подробности
+          <textarea name="body" rows="2" placeholder="Дополнительная информация (необязательно)"></textarea>
+        </label>
+        <button class="primary" type="submit">Добавить задачу</button>
+      </form>
+    </section>
+
+    <section class="entries day-entries">
+      ${groups}
+    </section>
+
+    <section class="entries upcoming-entries">
+      <div class="section-head">
+        <h2>Ближайшие дни</h2>
+        <span>${upcoming.length} задач</span>
+      </div>
+      ${dates.length
+        ? dates.map(date =>
+            renderTaskGroup(formatDate(date), upcoming.filter(task => task.entry_date === date))
+          ).join('')
+        : '<div class="empty">Предстоящих задач пока нет.</div>'}
+    </section>`;
+}
+
 function render() {
   const active = pages.find(p => p[0] === currentPage) || pages[0];
   const visible = entries.filter(item => item.section === currentPage);
+
   app.innerHTML = `
-    <div class="app-shell">      
-<aside class="sidebar">
-  <div class="brand">
-    <div class="brand-mark">A</div>
-    <div>
-      <b>Здесь и сейчас</b>
-      <small>Замечай важное. Сохраняй своё.</small>
-    </div>
-    <button id="menu-toggle" class="menu-toggle" aria-label="Открыть меню" aria-expanded="false">☰</button>
-  </div>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">А</div>
+          <div>
+            <b>Здесь и сейчас</b>
+            <small>Замечай важное. Сохраняй своё.</small>
+          </div>
+          <button id="menu-toggle" class="menu-toggle" aria-label="Открыть меню" aria-expanded="false">☰</button>
+        </div>
 
-  <nav id="main-nav">
-    ${pages.map(([id, icon, label]) => `<button data-page="${id}" class="${id === currentPage ? 'active' : ''}"><span>${icon}</span>${label}</button>`).join('')}
-  </nav>
+        <nav id="main-nav">
+          ${pages.map(([id, icon, label]) =>
+            `<button data-page="${id}" class="${id === currentPage ? 'active' : ''}">
+              <span>${icon}</span>${label}
+            </button>`
+          ).join('')}
+        </nav>
 
-  <div class="side-bottom">
-    <span>${escapeHtml(user.email)}</span>
-    <button id="logout" class="logout">Выйти</button>
-  </div>
-</aside>
+        <div class="side-bottom">
+          <span>${escapeHtml(user.email)}</span>
+          <button id="logout" class="logout">Выйти</button>
+        </div>
+      </aside>
+
       <main class="main">
-        <header class="top"><div><p class="eyebrow">Личное пространство</p><h1>${active[2]}</h1></div><div class="date">${new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',weekday:'long'}).format(new Date())}</div></header>
-        <section class="welcome"><div><h2>Хорошего дня!</h2><p>Твои планы и записи хранятся в личном аккаунте.</p></div><span class="leaf">✿</span></section>
-        <section class="panel">
-          <form id="entry-form" class="entry-form">
-            <label>Новая запись<input name="title" required maxlength="180" placeholder="Напиши, что хочешь сохранить"></label>
-            <label>Дата<input name="entry_date" type="date"></label>
-            <label>Подробности<textarea name="body" rows="3" placeholder="Дополнительная информация (необязательно)"></textarea></label>
-            <button class="primary" type="submit">Сохранить запись</button>
-          </form>
-        </section>
-        <section class="entries">
-          <div class="section-head"><h2>Записи</h2><span>${visible.length}</span></div>
-          ${visible.length ? visible.map(item => `<article class="entry"><div><h3>${escapeHtml(item.title || 'Без названия')}</h3><p>${escapeHtml(item.content?.body || '')}</p><small>${escapeHtml(item.entry_date || '')}</small></div><button class="delete" data-delete="${item.id}" aria-label="Удалить запись">Удалить</button></article>`).join('') : '<div class="empty">Пока здесь нет записей. Добавь первую запись выше.</div>'}
-        </section>
+        <header class="top">
+          <div>
+            <p class="eyebrow">Личное пространство</p>
+            <h1>${active[2]}</h1>
+          </div>
+          <div class="date">${formatDate(localDate())}</div>
+        </header>
+
+        ${currentPage === 'day'
+          ? `<section class="welcome">
+              <div>
+                <h2>Хорошего дня!</h2>
+                <p>Твои планы и записи хранятся в личном аккаунте.</p>
+              </div>
+              <span class="leaf">✿</span>
+            </section>
+            ${renderDay()}`
+          : `
+            <section class="welcome">
+              <div>
+                <h2>Хорошего дня!</h2>
+                <p>Твои планы и записи хранятся в личном аккаунте.</p>
+              </div>
+              <span class="leaf">✿</span>
+            </section>
+            <section class="panel">
+              <form id="entry-form" class="entry-form">
+                <label>Новая запись
+                  <input name="title" required maxlength="180" placeholder="Напиши, что хочешь сохранить">
+                </label>
+                <label>Дата
+                  <input name="entry_date" type="date">
+                </label>
+                <label>Подробности
+                  <textarea name="body" rows="3" placeholder="Дополнительная информация (необязательно)"></textarea>
+                </label>
+                <button class="primary" type="submit">Сохранить запись</button>
+              </form>
+            </section>
+            <section class="entries">
+              <div class="section-head"><h2>Записи</h2><span>${visible.length}</span></div>
+              ${visible.length
+                ? visible.map(item => `
+                    <article class="entry">
+                      <div>
+                        <h3>${escapeHtml(item.title || 'Без названия')}</h3>
+                        <p>${escapeHtml(item.content?.body || '')}</p>
+                        <small>${escapeHtml(item.entry_date || '')}</small>
+                      </div>
+                      <button class="delete" data-delete="${item.id}" aria-label="Удалить запись">Удалить</button>
+                    </article>
+                  `).join('')
+                : '<div class="empty">Пока здесь нет записей. Добавь первую запись выше.</div>'}
+            </section>`}
       </main>
     </div>`;
-document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', async () => {
-  currentPage = button.dataset.page;
-  await loadEntries();
-  render();
-}));
-document.querySelector('#menu-toggle').addEventListener('click', () => {
-  const nav = document.querySelector('#main-nav');
-  const toggle = document.querySelector('#menu-toggle');
-  const isOpen = nav.classList.toggle('menu-open');
-  toggle.setAttribute('aria-expanded', String(isOpen));
-  toggle.setAttribute('aria-label', isOpen ? 'Закрыть меню' : 'Открыть меню');
-});
+
+  document.querySelectorAll('[data-page]').forEach(button => {
+    button.addEventListener('click', () => {
+      currentPage = button.dataset.page;
+      render();
+    });
+  });
+
+  document.querySelector('#menu-toggle').addEventListener('click', () => {
+    const nav = document.querySelector('#main-nav');
+    const toggle = document.querySelector('#menu-toggle');
+    const isOpen = nav.classList.toggle('menu-open');
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    toggle.setAttribute('aria-label', isOpen ? 'Закрыть меню' : 'Открыть меню');
+  });
+
   document.querySelector('#logout').addEventListener('click', async () => {
     await supabase.auth.signOut();
   });
-  document.querySelector('#entry-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const { error } = await supabase.from('planner_entries').insert({
-      user_id: user.id, section: currentPage,
-      title: data.get('title'), entry_date: data.get('entry_date') || null,
-      content: { body: data.get('body') || '' }
+
+  if (currentPage === 'day') {
+    document.querySelector('#task-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const data = new FormData(e.currentTarget);
+
+      const { error } = await supabase.from('planner_entries').insert({
+        user_id: user.id,
+        section: 'day',
+        title: data.get('title'),
+        entry_date: data.get('entry_date'),
+        content: {
+          kind: 'task',
+          time: data.get('time') || '',
+          stage: data.get('stage'),
+          body: data.get('body') || '',
+          completed: false
+        }
+      });
+
+      if (error) return alert('Не удалось добавить задачу: ' + error.message);
+
+      await loadEntries();
+      render();
     });
-    if (error) return alert('Не удалось сохранить запись: ' + error.message);
-    await loadEntries(); render();
+
+    document.querySelectorAll('[data-complete]').forEach(input => {
+      input.addEventListener('change', async () => {
+        const item = entries.find(entry => entry.id === input.dataset.complete);
+        if (!item) return;
+
+        const { error } = await supabase.from('planner_entries')
+          .update({
+            content: {
+              ...item.content,
+              completed: input.checked
+            }
+          })
+          .eq('id', item.id);
+
+        if (error) {
+          alert('Не удалось обновить задачу: ' + error.message);
+          return;
+        }
+
+        await loadEntries();
+        render();
+      });
+    });
+  } else {
+    document.querySelector('#entry-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const data = new FormData(e.currentTarget);
+
+      const { error } = await supabase.from('planner_entries').insert({
+        user_id: user.id,
+        section: currentPage,
+        title: data.get('title'),
+        entry_date: data.get('entry_date') || null,
+        content: { body: data.get('body') || '' }
+      });
+
+      if (error) return alert('Не удалось сохранить запись: ' + error.message);
+
+      await loadEntries();
+      render();
+    });
+  }
+
+  document.querySelectorAll('[data-delete]').forEach(button => {
+    button.addEventListener('click', async () => {
+      if (!confirm('Удалить эту запись?')) return;
+
+      const { error } = await supabase.from('planner_entries')
+        .delete()
+        .eq('id', button.dataset.delete);
+
+      if (error) return alert('Не удалось удалить запись: ' + error.message);
+
+      await loadEntries();
+      render();
+    });
   });
-  document.querySelectorAll('[data-delete]').forEach(button => button.addEventListener('click', async () => {
-    if (!confirm('Удалить эту запись?')) return;
-    const { error } = await supabase.from('planner_entries').delete().eq('id', button.dataset.delete);
-    if (error) return alert('Не удалось удалить запись: ' + error.message);
-    await loadEntries(); render();
-  }));
 }
 
 async function loadEntries() {
   const { data, error } = await supabase.from('planner_entries')
-    .select('*').order('created_at', { ascending: false });
+    .select('*')
+    .order('created_at', { ascending: false });
+
   if (error) throw error;
   entries = data || [];
 }
 
 supabase.auth.onAuthStateChange(async (_event, session) => {
   user = session?.user || null;
-  if (!user) return renderAuth();
-  try { await loadEntries(); render(); }
-  catch (error) { app.innerHTML = `<main class="auth-wrap"><section class="auth-card"><h2>Не удалось загрузить записи</h2><p>${escapeHtml(error.message)}</p></section></main>`; }
+
+  if (!user) {
+    renderAuth();
+    return;
+  }
+
+  try {
+    await loadEntries();
+    render();
+  } catch (error) {
+    app.innerHTML = `
+      <main class="auth-wrap">
+        <section class="auth-card">
+          <h2>Не удалось загрузить записи</h2>
+          <p>${escapeHtml(error.message)}</p>
+        </section>
+      </main>`;
+  }
 });
 
 async function initializeApp() {

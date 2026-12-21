@@ -1019,3 +1019,22 @@ input[type="time"]::-webkit-date-and-time-value {
     background: #f0f5df;
   }
 }
+@media (max-width: 800px) {
+  body .compact-progress {
+    background: #78994f !important;
+    border-color: #78994f !important;
+  }
+
+  body .compact-progress .section-head h2,
+  body .compact-progress .section-head span {
+    color: #ffffff !important;
+  }
+
+  body .compact-progress .progress-track {
+    background: #a5bd7d !important;
+  }
+
+  body .compact-progress .progress-fill {
+    background: #f0f5df !important;
+  }
+}

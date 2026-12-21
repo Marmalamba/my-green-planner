@@ -25,11 +25,11 @@ function renderAuth(message = '') {
   app.innerHTML = `
     <main class="auth-wrap">
       <section class="auth-card">
-        <div class="brand-mark">М</div>
-        <p class="eyebrow">Замечай важное. Сохраняй своё.</p>
-        <h1>Здесь и сейчас</h1>
-        <p class="muted">Войди, чтобы открыть свои записи с любого устройства.</p>
-        <form id="auth-form">
+      <div class="brand-mark">М</div>
+<h1>Здесь и сейчас</h1>
+<p class="eyebrow">Замечай важное. Сохраняй своё.</p>
+<p class="muted">Войди, чтобы открыть свои записи с любого устройства.</p>
+<form id="auth-form">
           <label>Электронная почта<input name="email" type="email" autocomplete="email" required placeholder="name@example.com"></label>
           <label>Пароль<input name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Не менее 6 символов"></label>
           <div class="auth-actions"><button class="primary" type="submit">Войти</button><button class="secondary" type="button" id="signup">Создать аккаунт</button></div>

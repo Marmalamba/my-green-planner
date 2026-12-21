@@ -1000,6 +1000,8 @@ input[type="time"]::-webkit-date-and-time-value {
 .compact-progress .progress-fill {
   background: #f0f5df;
 }
+}
+
 @media (max-width: 800px) {
   .compact-progress {
     background: #78994f;
@@ -1017,7 +1019,7 @@ input[type="time"]::-webkit-date-and-time-value {
 
   .compact-progress .progress-fill {
     background: #f0f5df;
-  }
+}
 }
 @media (max-width: 800px) {
   body .compact-progress {

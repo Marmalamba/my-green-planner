@@ -399,91 +399,120 @@
 
 @media (max-width: 800px) {
   .main {
-    padding: 14px 12px;
+    padding: 10px;
   }
 
   .welcome {
-    padding: 14px 16px;
-    margin-bottom: 14px;
+    padding: 11px 13px;
+    margin-bottom: 10px;
+    border-radius: 13px;
   }
 
   .welcome h2 {
-    font-size: 19px;
+    font-size: 17px;
+    margin-bottom: 2px;
   }
 
   .welcome p {
-    font-size: 13px;
+    font-size: 12px;
+  }
+
+  .leaf {
+    font-size: 25px;
   }
 
   .day-progress,
   .day-panel,
   .day-entries .task-group,
   .upcoming-entries {
-    padding: 14px;
-    margin-bottom: 12px;
+    padding: 11px;
+    margin-bottom: 10px;
+    border-radius: 13px;
+  }
+
+  .day-progress .section-head {
+    margin-bottom: 7px;
+  }
+
+  .day-progress h2,
+  .day-panel h2 {
+    font-size: 17px;
   }
 
   .day-panel h2 {
-    font-size: 19px;
-    margin-bottom: 14px;
+    margin-bottom: 11px;
   }
 
   .task-form {
-    gap: 11px;
+    gap: 9px;
   }
 
   .task-form label {
-    gap: 5px;
-    font-size: 13px;
+    gap: 4px;
+    font-size: 12px;
   }
 
   .task-fields {
-    gap: 10px;
+    gap: 8px;
   }
 
   .task-form input,
   .task-form select {
-    min-height: 44px;
-    padding: 8px 11px;
+    min-height: 38px;
+    padding: 7px 9px;
+    border-radius: 8px;
   }
 
   .task-form textarea {
-    min-height: 64px;
-    padding: 9px 11px;
+    min-height: 52px;
+    padding: 7px 9px;
+    border-radius: 8px;
   }
 
   .task-form button {
-    min-height: 46px;
-    padding: 9px 16px;
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 13px;
   }
 
   .day-entries {
-    gap: 10px;
-  }
-
-  .day-entries .task-group {
-    padding: 13px;
+    gap: 8px;
   }
 
   .task-group .section-head {
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
 
   .task-group .section-head h2 {
-    font-size: 17px;
+    font-size: 16px;
   }
 
   .task-group .empty {
-    min-height: 54px;
-    padding: 12px;
-    font-size: 14px;
-  }
-
-  .upcoming-entries {
-    padding: 14px;
+    min-height: 42px;
+    padding: 9px 11px;
+    font-size: 13px;
   }
 
   .day-task {
-    padding: 10px 0;
+    padding: 8px 0;
+    gap: 8px;
+  }
+
+  .task-info h3 {
+    font-size: 14px;
+  }
+
+  .task-info p,
+  .task-info small {
+    font-size: 12px;
+  }
+
+  .day-task .delete {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .upcoming-entries .section-head h2 {
+    font-size: 17px;
   }
 }

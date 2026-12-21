@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#496b3d" />
+  <title>Мой зелёный план</title>
+  <style>
+    :root{--bg:#f5f6ed;--paper:#fffef9;--ink:#263326;--muted:#71806c;--line:#dce4d2;--pistachio:#d8e9b9;--olive:#789b43;--forest:#365b35;--deep:#29482d;--accent:#b6d66b;--shadow:0 8px 24px rgba(46,72,42,.08)}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    button{font:inherit;cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:260px 1fr}.sidebar{background:var(--forest);color:#f8f9f1;padding:26px 18px;display:flex;flex-direction:column;gap:24px}.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 18px;border-bottom:1px solid #ffffff30}.brand-mark{width:38px;height:38px;border-radius:13px;background:var(--accent);color:var(--deep);display:grid;place-items:center;font-size:22px;font-weight:800}.brand strong{display:block;font-size:16px}.brand small{color:#d6e4cd}.nav{display:grid;gap:6px}.nav button{border:0;text-align:left;color:#e8f0e1;background:transparent;padding:11px 13px;border-radius:11px;display:flex;align-items:center;gap:12px}.nav button:hover,.nav button.active{background:#ffffff20;color:white}.nav .ico{width:20px;text-align:center;font-size:17px}.side-note{margin-top:auto;color:#d6e4cd;font-size:12px;padding:12px 8px}.main{padding:32px clamp(20px,4vw,58px);max-width:1400px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}.eyebrow{color:var(--olive);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase}.top h1{font-size:clamp(26px,3vw,36px);line-height:1.15;margin:5px 0 0}.date{color:var(--muted);background:#e8efd9;padding:9px 14px;border-radius:30px;font-size:13px}.welcome{background:linear-gradient(115deg,#dcebbf,#eff4df 62%,#f9f8e9);border:1px solid #d5e2bf;border-radius:22px;padding:25px 28px;margin-bottom:22px;display:flex;justify-content:space-between;align-items:center;gap:20px}.welcome h2{margin:0 0 5px;font-size:22px}.welcome p{margin:0;color:#5c6d51}.leaf{font-size:46px;opacity:.85}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px 21px;box-shadow:var(--shadow);min-height:150px}.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.card h3{margin:0;font-size:16px}.card-icon{width:34px;height:34px;border-radius:11px;background:#edf3df;display:grid;place-items:center;font-size:17px}.muted{color:var(--muted);font-size:13px}.empty{padding:16px;border:1px dashed #d5dfca;border-radius:12px;color:#829078;font-size:13px;background:#fbfcf7}.wide{grid-column:1/-1}.quick{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.pill{border:1px solid #cbd9bb;background:#f6f9ef;color:var(--forest);border-radius:20px;padding:7px 12px;font-size:13px}.section-title{display:flex;align-items:center;justify-content:space-between;margin:4px 0 18px}.section-title h2{font-size:24px;margin:0}.back{border:0;background:#e7eedb;color:var(--forest);border-radius:10px;padding:8px 12px}.placeholder{padding:28px;background:var(--paper);border:1px solid var(--line);border-radius:18px}.placeholder p{color:var(--muted)}
+    @media(max-width:800px){.app{grid-template-columns:1fr}.sidebar{padding:14px 14px 10px;gap:10px}.brand{padding:0 6px 10px}.nav{display:flex;overflow-x:auto;padding-bottom:4px}.nav button{white-space:nowrap;padding:9px 11px;font-size:13px}.side-note{display:none}.main{padding:22px 16px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.welcome{padding:20px}.leaf{font-size:34px}.date{display:none}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">М</div><div><strong>Мой зелёный план</strong><small>личное пространство</small></div></div>
+    <nav class="nav" aria-label="Главное меню">
+      <button class="active" data-page="day"><span class="ico">☀</span>Мой день</button>
+      <button data-page="events"><span class="ico">▦</span>События и напоминания</button>
+      <button data-page="photos"><span class="ico">▧</span>Фотодневник</button>
+      <button data-page="results"><span class="ico">✎</span>Итоги дня</button>
+      <button data-page="watched"><span class="ico">▷</span>Что я посмотрела</button>
+      <button data-page="read"><span class="ico">▤</span>Что я прочитала</button>
+      <button data-page="done"><span class="ico">✓</span>Что я сделала</button>
+      <button data-page="projects"><span class="ico">◇</span>Большие дела</button>
+      <button data-page="utilities"><span class="ico">⌂</span>Коммунальные услуги</button>
+      <button data-page="archive"><span class="ico">▣</span>Архив</button>
+    </nav>
+    <div class="side-note">Твои планы и записи — в одном месте.</div>
+  </aside>
+  <main class="main" id="content">
+    <header class="top"><div><div class="eyebrow">Личное пространство</div><h1>Мой день</h1></div><div class="date" id="today"></div></header>
+    <section class="welcome"><div><h2>Хорошего дня!</h2><p>Здесь будут твои задачи, планы и ближайшие события.</p></div><div class="leaf">✿</div></section>
+    <div class="grid">
+      <section class="card"><div class="card-head"><h3>План на сегодня</h3><span class="card-icon">☀</span></div><div class="empty">Пока нет задач на сегодня.</div><div class="quick"><button class="pill">+ Добавить задачу</button></div></section>
+      <section class="card"><div class="card-head"><h3>Ближайшие события</h3><span class="card-icon">▦</span></div><div class="empty">Здесь появятся дни рождения, встречи и напоминания.</div></section>
+      <section class="card"><div class="card-head"><h3>Этапы дня</h3><span class="card-icon">◷</span></div><div class="empty">Добавь основные этапы своего дня.</div></section>
+      <section class="card"><div class="card-head"><h3>Небольшие итоги</h3><span class="card-icon">✎</span></div><div class="empty">В конце дня можно будет записать главное.</div></section>
+      <section class="card wide"><div class="card-head"><h3>Большие дела в работе</h3><span class="card-icon">◇</span></div><div class="empty">Здесь будут проекты, поездки, этапы и прогресс подготовки.</div></section>
+    </div>
+  </main>
+</div>
+<script>
+  const pages={day:['Мой день','Здесь собраны задачи на сегодня, этапы дня и ближайшие события.'],events:['События и напоминания','Дни рождения, мероприятия и важные даты.'],photos:['Фотодневник','Личные фотографии и воспоминания.'],results:['Небольшие итоги дня','Короткие записи о том, каким получился день.'],watched:['Что я посмотрела','Постеры и названия фильмов и сериалов.'],read:['Что я прочитала','Обложки и названия книг.'],done:['Что я сделала','Личные дела, события и достижения.'],projects:['Большие дела','Проекты и поездки с этапами, задачами и прогрессом.'],utilities:['Оплата коммунальных услуг','Начисления, оплаты и поверки счётчиков по двум квартирам.'],archive:['Архив','Завершённые дела и прошлые записи.']};
+  document.getElementById('today').textContent=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',weekday:'long'}).format(new Date());
+  document.querySelectorAll('[data-page]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-page]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const [title,desc]=pages[btn.dataset.page];document.querySelector('#content').innerHTML=`<div class="section-title"><div><div class="eyebrow">Личное пространство</div><h2>${title}</h2></div><button class="back" onclick="location.reload()">На главную</button></div><div class="placeholder"><strong>${title}</strong><p>${desc}</p><p>Этот раздел будет подключён на следующем этапе. Сейчас мы собираем основу приложения.</p></div>`;}));
+</script>
+</body>
+</html>

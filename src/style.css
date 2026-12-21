@@ -396,28 +396,94 @@
   }
 }
 
-@media (max-width: 400px) {
+
+@media (max-width: 800px) {
   .main {
-    padding: 14px 10px;
+    padding: 14px 12px;
+  }
+
+  .welcome {
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+
+  .welcome h2 {
+    font-size: 19px;
+  }
+
+  .welcome p {
+    font-size: 13px;
   }
 
   .day-progress,
   .day-panel,
   .day-entries .task-group,
   .upcoming-entries {
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+
+  .day-panel h2 {
+    font-size: 19px;
+    margin-bottom: 14px;
+  }
+
+  .task-form {
+    gap: 11px;
+  }
+
+  .task-form label {
+    gap: 5px;
+    font-size: 13px;
+  }
+
+  .task-fields {
+    gap: 10px;
+  }
+
+  .task-form input,
+  .task-form select {
+    min-height: 44px;
+    padding: 8px 11px;
+  }
+
+  .task-form textarea {
+    min-height: 64px;
+    padding: 9px 11px;
+  }
+
+  .task-form button {
+    min-height: 46px;
+    padding: 9px 16px;
+  }
+
+  .day-entries {
+    gap: 10px;
+  }
+
+  .day-entries .task-group {
     padding: 13px;
   }
 
-  .day-progress .section-head {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .day-progress .section-head span {
-    font-size: 12px;
+  .task-group .section-head {
+    margin-bottom: 8px;
   }
 
   .task-group .section-head h2 {
     font-size: 17px;
+  }
+
+  .task-group .empty {
+    min-height: 54px;
+    padding: 12px;
+    font-size: 14px;
+  }
+
+  .upcoming-entries {
+    padding: 14px;
+  }
+
+  .day-task {
+    padding: 10px 0;
   }
 }

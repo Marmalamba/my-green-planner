@@ -1000,3 +1000,22 @@ input[type="time"]::-webkit-date-and-time-value {
 .compact-progress .progress-fill {
   background: #f0f5df;
 }
+@media (max-width: 800px) {
+  .compact-progress {
+    background: #78994f;
+    border-color: #78994f;
+  }
+
+  .compact-progress .section-head h2,
+  .compact-progress .section-head span {
+    color: #fff;
+  }
+
+  .compact-progress .progress-track {
+    background: #a5bd7d;
+  }
+
+  .compact-progress .progress-fill {
+    background: #f0f5df;
+  }
+}

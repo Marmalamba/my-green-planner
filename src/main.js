@@ -160,72 +160,6 @@ function renderTaskGroup(title, tasks) {
 
 function renderDay() {
   const today = localDate();
-  const tasks = getTasks()
-    .filter(task => task.entry_date >= today)
-    .sort((a, b) =>
-      a.entry_date.localeCompare(b.entry_date) ||
-      (a.content?.time || '99:99').localeCompare(b.content?.time || '99:99')
-    );
-
-  const todayTasks = tasks.filter(task => task.entry_date === today);
-  const upcoming = tasks.filter(task => task.entry_date > today);
-
-  const completed = todayTasks.filter(task => task.content?.completed).length;
-  const progress = todayTasks.length
-    ? Math.round(completed / todayTasks.length * 100)
-    : 0;
-
-  const groups = stages.map(([id, label]) => {
-    const group = todayTasks.filter(task => task.content?.stage === id);
-    return renderTaskGroup(label, group);
-  }).join('');
-
-  const dates = [...new Set(upcoming.map(task => task.entry_date))];
-
-  return `
-    <section class="day-progress">
-      <div class="section-head">
-        <h2>План на сегодня</h2>
-        <span>${completed} из ${todayTasks.length} выполнено</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" style="width:${progress}%"></div>
-      </div>
-    </section>
-
-    <section class="panel day-panel">
-      <h2>Добавить задачу</h2>
-      <form id="task-form" class="task-form">
-        <label>Что нужно сделать?
-          <input name="title" required maxlength="180" placeholder="Например, сходить в магазин">
-        </label>
-        <div class="task-fields">
-          <label>Дата
-            <input name="entry_date" type="date" value="${today}" required>
-          </label>
-          <label>Время
-            <input name="time" type="time">
-          </label>
-          <label>Этап дня
-            <select name="stage">
-              <option value="morning">Утро</option>
-              <option value="day" selected>День</option>
-              <option value="evening">Вечер</option>
-            </select>
-          </label>
-        </div>
-        <label>Подробности
-          <textarea name="body" rows="2" placeholder="Дополнительная информация (необязательно)"></textarea>
-        </label>
-        <button class="primary" type="submit">Добавить задачу</button>
-      </form>
-    </section>
-
-    <section class="entries day-entries">
-      ${groups}
-    
-function renderDay() {
-  const today = localDate();
 
   const tasks = getTasks()
     .filter(task => task.entry_date >= today)
@@ -236,7 +170,6 @@ function renderDay() {
 
   const todayTasks = tasks.filter(task => task.entry_date === today);
   const upcoming = tasks.filter(task => task.entry_date > today);
-
   const completed = todayTasks.filter(task => task.content?.completed).length;
   const progress = todayTasks.length
     ? Math.round(completed / todayTasks.length * 100)
@@ -244,7 +177,6 @@ function renderDay() {
 
   const groups = stages.map(([id, label]) => {
     const group = todayTasks.filter(task => task.content?.stage === id);
-
     return `
       <div class="agenda-stage">
         <div class="agenda-stage-title">
@@ -272,22 +204,17 @@ function renderDay() {
 
     <section class="panel day-panel compact-day-panel">
       <h2>Добавить задачу</h2>
-
       <form id="task-form" class="task-form compact-task-form">
         <label>Что нужно сделать?
-          <input name="title" required maxlength="180"
-            placeholder="Например, сходить в магазин">
+          <input name="title" required maxlength="180" placeholder="Например, сходить в магазин">
         </label>
-
         <div class="task-fields">
           <label>Дата
             <input name="entry_date" type="date" value="${today}" required>
           </label>
-
           <label>Время
             <input name="time" type="time">
           </label>
-
           <label>Этап дня
             <select name="stage">
               <option value="morning">Утро</option>
@@ -296,12 +223,9 @@ function renderDay() {
             </select>
           </label>
         </div>
-
         <label>Подробности
-          <textarea name="body" rows="1"
-            placeholder="Дополнительная информация (необязательно)"></textarea>
+          <textarea name="body" rows="1" placeholder="Дополнительная информация (необязательно)"></textarea>
         </label>
-
         <button class="primary" type="submit">+ Добавить задачу</button>
       </form>
     </section>
@@ -315,15 +239,11 @@ function renderDay() {
         <h2>Ближайшие дни</h2>
         <span>${upcoming.length} задач</span>
       </div>
-
       ${dates.length
         ? dates.map(date => `
             <div class="upcoming-day">
               <h3>${escapeHtml(formatDate(date))}</h3>
-              ${upcoming
-                .filter(task => task.entry_date === date)
-                .map(renderTask)
-                .join('')}
+              ${upcoming.filter(task => task.entry_date === date).map(renderTask).join('')}
             </div>
           `).join('')
         : '<p class="agenda-empty">Предстоящих задач пока нет</p>'}
@@ -370,14 +290,7 @@ function render() {
         </header>
 
         ${currentPage === 'day'
-          ? `<section class="welcome">
-              <div>
-                <h2>Хорошего дня!</h2>
-                <p>Твои планы и записи хранятся в личном аккаунте.</p>
-              </div>
-              <span class="leaf">✿</span>
-            </section>
-            ${renderDay()}`
+          ? renderDay()
           : `
             <section class="welcome">
               <div>
@@ -401,7 +314,10 @@ function render() {
               </form>
             </section>
             <section class="entries">
-              <div class="section-head"><h2>Записи</h2><span>${visible.length}</span></div>
+              <div class="section-head">
+                <h2>Записи</h2>
+                <span>${visible.length}</span>
+              </div>
               ${visible.length
                 ? visible.map(item => `
                     <article class="entry">

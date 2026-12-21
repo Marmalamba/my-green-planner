@@ -980,3 +980,27 @@ input[type="time"]::-webkit-date-and-time-value {
     grid-column: auto;
   }
 }
+/* Цвет блока «План на сегодня» на компьютере */
+
+@media (min-width: 801px) {
+  .compact-progress {
+    background: #dce8ca;
+    border-color: #cbdcaf;
+  }
+
+  .compact-progress .section-head h2 {
+    color: #315b38;
+  }
+
+  .compact-progress .section-head span {
+    color: #637750;
+  }
+
+  .compact-progress .progress-track {
+    background: #c5d8ad;
+  }
+
+  .compact-progress .progress-fill {
+    background: #648b46;
+  }
+}

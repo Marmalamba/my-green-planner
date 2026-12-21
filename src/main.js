@@ -68,7 +68,7 @@ function render() {
   <div class="brand">
     <div class="brand-mark">М</div>
     <div>
-      <b>Мой зелёный план</b>
+      <b>Здесь и сейчас</b>
       <small>личное пространство</small>
     </div>
     <button id="menu-toggle" class="menu-toggle" aria-label="Открыть меню" aria-expanded="false">☰</button>

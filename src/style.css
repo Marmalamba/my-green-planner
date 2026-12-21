@@ -516,3 +516,199 @@
     font-size: 17px;
   }
 }
+
+/* Компактный планировщик */
+
+.compact-progress {
+  padding: 12px 16px;
+  margin: 0 0 12px;
+}
+
+.compact-progress .section-head {
+  margin-bottom: 8px;
+}
+
+.compact-progress h2 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.compact-day-panel {
+  padding: 16px;
+  margin-bottom: 12px;
+}
+
+.compact-day-panel h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+
+.compact-task-form {
+  gap: 10px;
+}
+
+.compact-task-form label {
+  gap: 4px;
+  font-size: 12px;
+}
+
+.compact-task-form input,
+.compact-task-form select {
+  min-height: 38px;
+  padding: 7px 10px;
+}
+
+.compact-task-form textarea {
+  min-height: 42px;
+  padding: 7px 10px;
+}
+
+.compact-task-form button {
+  min-height: 38px;
+  padding: 8px 15px;
+  font-size: 13px;
+}
+
+.day-agenda {
+  padding: 0;
+  margin: 0 0 12px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.agenda-stage {
+  padding: 10px 15px;
+}
+
+.agenda-stage + .agenda-stage {
+  border-top: 1px solid var(--line);
+}
+
+.agenda-stage-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.agenda-stage-title h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.agenda-stage-title span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.agenda-empty {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.agenda-stage .day-task {
+  padding: 7px 0;
+}
+
+.compact-upcoming {
+  padding: 13px 15px;
+  margin-top: 0;
+}
+
+.compact-upcoming .section-head {
+  margin-bottom: 6px;
+}
+
+.compact-upcoming .section-head h2 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.upcoming-day {
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+}
+
+.upcoming-day h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--olive);
+}
+
+.upcoming-day .day-task {
+  padding: 6px 0;
+}
+
+@media (max-width: 800px) {
+  .compact-progress {
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+
+  .compact-progress h2 {
+    font-size: 16px;
+  }
+
+  .compact-progress .section-head span {
+    font-size: 12px;
+  }
+
+  .compact-day-panel {
+    padding: 12px;
+    margin-bottom: 8px;
+  }
+
+  .compact-day-panel h2 {
+    font-size: 16px;
+    margin-bottom: 9px;
+  }
+
+  .compact-task-form {
+    gap: 8px;
+  }
+
+  .compact-task-form label {
+    font-size: 12px;
+  }
+
+  .compact-task-form input,
+  .compact-task-form select {
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: 16px;
+  }
+
+  .compact-task-form textarea {
+    min-height: 38px;
+    font-size: 16px;
+  }
+
+  .compact-task-form button {
+    min-height: 38px;
+    padding: 7px 12px;
+  }
+
+  .day-agenda {
+    margin-bottom: 8px;
+  }
+
+  .agenda-stage {
+    padding: 8px 12px;
+  }
+
+  .agenda-stage-title h3 {
+    font-size: 14px;
+  }
+
+  .agenda-empty {
+    font-size: 12px;
+  }
+
+  .compact-upcoming {
+    padding: 10px 12px;
+  }
+}

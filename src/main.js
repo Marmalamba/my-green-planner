@@ -57,10 +57,114 @@ function formatDate(value) {
   }).format(new Date(year, month - 1, day));
 }
 
+function formatShortDate(value) {
+  if (!value) return '';
+  const [year, month, day] = value.split('-').map(Number);
+  return new Intl.DateTimeFormat('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  }).format(new Date(year, month - 1, day));
+}
+
 function getTasks() {
   return entries.filter(item =>
     item.section === 'day' && item.content?.kind === 'task'
   );
+}
+
+function getEvents() {
+  return entries.filter(item =>
+    item.section === 'events' && item.content?.kind === 'event'
+  );
+}
+
+function getNextOccurrence(item) {
+  const content = item.content || {};
+  const originalDate = item.entry_date;
+
+  if (!originalDate) return null;
+
+  const today = localDate();
+  const repeat = content.repeat || 'once';
+
+  if (repeat === 'once') {
+    return originalDate >= today ? originalDate : null;
+  }
+
+  const [year, month, day] = originalDate.split('-').map(Number);
+  const current = new Date();
+  const currentYear = current.getFullYear();
+  const currentMonth = current.getMonth() + 1;
+
+  if (repeat === 'yearly') {
+    let candidate = `${currentYear}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+    if (candidate < today) {
+      candidate = `${currentYear + 1}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    return candidate;
+  }
+
+  if (repeat === 'monthly') {
+    let candidateYear = currentYear;
+    let candidateMonth = currentMonth;
+    let candidate = '';
+
+    for (let i = 0; i < 24; i++) {
+      const lastDay = new Date(candidateYear, candidateMonth, 0).getDate();
+      const actualDay = Math.min(day, lastDay);
+
+      candidate = `${candidateYear}-${String(candidateMonth).padStart(2, '0')}-${String(actualDay).padStart(2, '0')}`;
+
+      if (candidate >= today) return candidate;
+
+      candidateMonth++;
+
+      if (candidateMonth > 12) {
+        candidateMonth = 1;
+        candidateYear++;
+      }
+    }
+  }
+
+  return originalDate >= today ? originalDate : null;
+}
+
+function getReminderDate(eventDate, reminder) {
+  const [year, month, day] = eventDate.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+
+  if (reminder === 'week') date.setDate(date.getDate() - 7);
+  if (reminder === 'day') date.setDate(date.getDate() - 1);
+
+  return localDate(date);
+}
+
+function getDueReminders() {
+  const today = localDate();
+
+  return getEvents()
+    .map(item => {
+      const date = getNextOccurrence(item);
+      if (!date) return null;
+
+      const reminder = item.content?.reminder || 'day';
+      const reminderDate = getReminderDate(date, reminder);
+
+      if (reminderDate > today) return null;
+
+      return {
+        ...item,
+        nextDate: date,
+        reminderDate
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) =>
+      a.nextDate.localeCompare(b.nextDate)
+    );
 }
 
 function renderAuth(message = '') {
@@ -250,6 +354,126 @@ function renderDay() {
     </section>`;
 }
 
+function renderEvent(item) {
+  const content = item.content || {};
+  const date = getNextOccurrence(item);
+
+  const repeatLabels = {
+    once: 'Один раз',
+    yearly: 'Каждый год',
+    monthly: 'Каждый месяц'
+  };
+
+  const reminderLabels = {
+    week: 'За неделю',
+    day: 'За день',
+    today: 'В день события'
+  };
+
+  return `
+    <article class="entry event-entry">
+      <div>
+        <h3>${escapeHtml(item.title || 'Без названия')}</h3>
+        <p>
+          ${escapeHtml(formatShortDate(date || item.entry_date))}
+          ${content.time ? ' · ' + escapeHtml(content.time) : ''}
+        </p>
+        ${content.place ? `<p>Место: ${escapeHtml(content.place)}</p>` : ''}
+        ${content.body ? `<p>${escapeHtml(content.body)}</p>` : ''}
+        <small>
+          ${escapeHtml(repeatLabels[content.repeat] || 'Один раз')}
+          · напоминание: ${escapeHtml(reminderLabels[content.reminder] || 'За день')}
+        </small>
+      </div>
+      <button class="delete" data-delete="${item.id}" aria-label="Удалить событие">Удалить</button>
+    </article>`;
+}
+
+function renderEvents() {
+  const events = getEvents()
+    .map(item => ({
+      ...item,
+      nextDate: getNextOccurrence(item)
+    }))
+    .filter(item => item.nextDate)
+    .sort((a, b) => a.nextDate.localeCompare(b.nextDate));
+
+  const reminders = getDueReminders();
+
+  return `
+    ${reminders.length ? `
+      <section class="panel">
+        <h2>Напоминания</h2>
+        ${reminders.map(item => `
+          <article class="entry">
+            <div>
+              <h3>${escapeHtml(item.title)}</h3>
+              <p>Событие: ${escapeHtml(formatShortDate(item.nextDate))}</p>
+              <small>Пора вспомнить об этом событии.</small>
+            </div>
+          </article>
+        `).join('')}
+      </section>
+    ` : ''}
+
+    <section class="panel">
+      <h2>Добавить событие</h2>
+      <form id="event-form" class="entry-form">
+        <label>Название события
+          <input name="title" required maxlength="180" placeholder="Например, день рождения">
+        </label>
+
+        <div class="task-fields">
+          <label>Дата
+            <input name="entry_date" type="date" value="${localDate()}" required>
+          </label>
+          <label>Время
+            <input name="time" type="time">
+          </label>
+        </div>
+
+        <label>Место
+          <input name="place" maxlength="180" placeholder="Адрес или название места">
+        </label>
+
+        <label>Подробности
+          <textarea name="body" rows="2" placeholder="Дополнительная информация"></textarea>
+        </label>
+
+        <div class="task-fields">
+          <label>Напомнить
+            <select name="reminder">
+              <option value="week">За неделю</option>
+              <option value="day" selected>За день</option>
+              <option value="today">В день события</option>
+            </select>
+          </label>
+
+          <label>Повторение
+            <select name="repeat">
+              <option value="once" selected>Однократно</option>
+              <option value="yearly">Ежегодно</option>
+              <option value="monthly">Ежемесячно</option>
+            </select>
+          </label>
+        </div>
+
+        <button class="primary" type="submit">+ Добавить событие</button>
+      </form>
+    </section>
+
+    <section class="entries">
+      <div class="section-head">
+        <h2>Предстоящие события</h2>
+        <span>${events.length}</span>
+      </div>
+
+      ${events.length
+        ? events.map(renderEvent).join('')
+        : '<div class="empty">Пока нет предстоящих событий. Добавь первое событие выше.</div>'}
+    </section>`;
+}
+
 function render() {
   const active = pages.find(p => p[0] === currentPage) || pages[0];
   const visible = entries.filter(item => item.section === currentPage);
@@ -291,46 +515,48 @@ function render() {
 
         ${currentPage === 'day'
           ? renderDay()
-          : `
-            <section class="welcome">
-              <div>
-                <h2>Хорошего дня!</h2>
-                <p>Твои планы и записи хранятся в личном аккаунте.</p>
-              </div>
-              <span class="leaf">✿</span>
-            </section>
-            <section class="panel">
-              <form id="entry-form" class="entry-form">
-                <label>Новая запись
-                  <input name="title" required maxlength="180" placeholder="Напиши, что хочешь сохранить">
-                </label>
-                <label>Дата
-                  <input name="entry_date" type="date">
-                </label>
-                <label>Подробности
-                  <textarea name="body" rows="3" placeholder="Дополнительная информация (необязательно)"></textarea>
-                </label>
-                <button class="primary" type="submit">Сохранить запись</button>
-              </form>
-            </section>
-            <section class="entries">
-              <div class="section-head">
-                <h2>Записи</h2>
-                <span>${visible.length}</span>
-              </div>
-              ${visible.length
-                ? visible.map(item => `
-                    <article class="entry">
-                      <div>
-                        <h3>${escapeHtml(item.title || 'Без названия')}</h3>
-                        <p>${escapeHtml(item.content?.body || '')}</p>
-                        <small>${escapeHtml(item.entry_date || '')}</small>
-                      </div>
-                      <button class="delete" data-delete="${item.id}" aria-label="Удалить запись">Удалить</button>
-                    </article>
-                  `).join('')
-                : '<div class="empty">Пока здесь нет записей. Добавь первую запись выше.</div>'}
-            </section>`}
+          : currentPage === 'events'
+            ? renderEvents()
+            : `
+              <section class="welcome">
+                <div>
+                  <h2>Хорошего дня!</h2>
+                  <p>Твои планы и записи хранятся в личном аккаунте.</p>
+                </div>
+                <span class="leaf">✿</span>
+              </section>
+              <section class="panel">
+                <form id="entry-form" class="entry-form">
+                  <label>Новая запись
+                    <input name="title" required maxlength="180" placeholder="Напиши, что хочешь сохранить">
+                  </label>
+                  <label>Дата
+                    <input name="entry_date" type="date">
+                  </label>
+                  <label>Подробности
+                    <textarea name="body" rows="3" placeholder="Дополнительная информация (необязательно)"></textarea>
+                  </label>
+                  <button class="primary" type="submit">Сохранить запись</button>
+                </form>
+              </section>
+              <section class="entries">
+                <div class="section-head">
+                  <h2>Записи</h2>
+                  <span>${visible.length}</span>
+                </div>
+                ${visible.length
+                  ? visible.map(item => `
+                      <article class="entry">
+                        <div>
+                          <h3>${escapeHtml(item.title || 'Без названия')}</h3>
+                          <p>${escapeHtml(item.content?.body || '')}</p>
+                          <small>${escapeHtml(item.entry_date || '')}</small>
+                        </div>
+                        <button class="delete" data-delete="${item.id}" aria-label="Удалить запись">Удалить</button>
+                      </article>
+                    `).join('')
+                  : '<div class="empty">Пока здесь нет записей. Добавь первую запись выше.</div>'}
+              </section>`}
       </main>
     </div>`;
 
@@ -400,6 +626,31 @@ function render() {
         await loadEntries();
         render();
       });
+    });
+  } else if (currentPage === 'events') {
+    document.querySelector('#event-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const data = new FormData(e.currentTarget);
+
+      const { error } = await supabase.from('planner_entries').insert({
+        user_id: user.id,
+        section: 'events',
+        title: data.get('title'),
+        entry_date: data.get('entry_date'),
+        content: {
+          kind: 'event',
+          time: data.get('time') || '',
+          place: data.get('place') || '',
+          body: data.get('body') || '',
+          reminder: data.get('reminder'),
+          repeat: data.get('repeat')
+        }
+      });
+
+      if (error) return alert('Не удалось добавить событие: ' + error.message);
+
+      await loadEntries();
+      render();
     });
   } else {
     document.querySelector('#entry-form').addEventListener('submit', async e => {

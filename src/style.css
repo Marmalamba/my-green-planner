@@ -901,3 +901,82 @@ input[type="time"]::-webkit-date-and-time-value {
   min-width: 0;
   text-align: left;
 }
+
+/* Исправление мобильной формы */
+
+.task-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.task-fields label {
+  min-width: 0;
+}
+
+.task-fields input,
+.task-fields select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.task-fields input[type="date"],
+.task-fields input[type="time"] {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.task-fields label:last-child {
+  grid-column: 1 / -1;
+}
+
+/* Тёмно-зелёный блок «План на сегодня» */
+
+.compact-progress {
+  background: #315b38;
+  border-color: #315b38;
+}
+
+.compact-progress .section-head h2 {
+  color: #f5f8ed;
+}
+
+.compact-progress .section-head span {
+  color: #d5e4c5;
+}
+
+.compact-progress .progress-track {
+  background: #64815a;
+}
+
+.compact-progress .progress-fill {
+  background: #c6df9e;
+}
+
+@media (max-width: 800px) {
+  .task-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .task-fields label:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 360px) {
+  .task-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .task-fields label:last-child {
+    grid-column: auto;
+  }
+}

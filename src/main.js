@@ -66,10 +66,10 @@ function render() {
     <div class="app-shell">      
 <aside class="sidebar">
   <div class="brand">
-    <div class="brand-mark">М</div>
+    <div class="brand-mark">A</div>
     <div>
       <b>Здесь и сейчас</b>
-      <small>личное пространство</small>
+      <small>Замечай важное. Сохраняй своё.</small>
     </div>
     <button id="menu-toggle" class="menu-toggle" aria-label="Открыть меню" aria-expanded="false">☰</button>
   </div>

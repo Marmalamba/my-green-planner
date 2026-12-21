@@ -1,714 +1,492 @@
-:root{--bg:#f5f6ed;--paper:#fffef9;--ink:#263326;--muted:#71806c;--line:#dce4d2;--pistachio:#d8e9b9;--olive:#789b43;--forest:#365b35;--deep:#29482d;--accent:#b6d66b;--shadow:0 8px 24px rgba(46,72,42,.08)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}.app-shell{min-height:100vh;display:grid;grid-template-columns:260px 1fr}.sidebar{background:var(--forest);color:#f8f9f1;padding:25px 17px;display:flex;flex-direction:column;gap:22px}.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 18px;border-bottom:1px solid #ffffff30}.brand-mark{width:40px;height:40px;border-radius:13px;background:var(--accent);color:var(--deep);display:grid;place-items:center;font-size:22px;font-weight:800;flex:none}.brand b,.brand small{display:block}.brand small{font-size:11px;color:#d6e4cd}.sidebar nav{display:grid;gap:5px}.sidebar nav button{border:0;text-align:left;color:#e8f0e1;background:transparent;padding:10px 12px;border-radius:11px;display:flex;align-items:center;gap:11px}.sidebar nav button.active,.sidebar nav button:hover{background:#ffffff20;color:white}.sidebar nav span{width:20px;text-align:center}.side-bottom{margin-top:auto;display:grid;gap:10px;font-size:12px;color:#d6e4cd;overflow-wrap:anywhere}.logout{width:max-content;border:1px solid #ffffff55;color:white;background:transparent;border-radius:9px;padding:7px 12px}.main{padding:32px clamp(18px,4vw,58px);max-width:1400px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}.eyebrow{color:var(--olive);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:0}.top h1{font-size:clamp(26px,3vw,36px);line-height:1.15;margin:5px 0}.date{color:var(--muted);background:#e8efd9;padding:9px 14px;border-radius:30px;font-size:13px}.welcome{background:linear-gradient(115deg,#dcebbf,#eff4df 62%,#f9f8e9);border:1px solid #d5e2bf;border-radius:20px;padding:22px 26px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center}.welcome h2{margin:0 0 4px}.welcome p{margin:0;color:#5c6d51}.leaf{font-size:42px;color:var(--olive)}.panel,.entries,.auth-card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow)}.entry-form{display:grid;grid-template-columns:2fr 1fr;gap:14px;align-items:end}.entry-form label,.auth-card label{display:grid;gap:6px;font-size:13px;font-weight:650;color:#52644b}.entry-form label:nth-child(3){grid-column:1/-1}.entry-form input,.entry-form textarea,.auth-card input{width:100%;border:1px solid #d5dfca;border-radius:10px;padding:11px 12px;background:#fff;color:var(--ink);outline-color:var(--olive)}.primary,.secondary{border:0;border-radius:10px;padding:11px 16px;font-weight:650}.primary{background:var(--forest);color:white}.secondary{background:#e8efd9;color:var(--deep)}.entries{margin-top:18px}.section-head{display:flex;justify-content:space-between;align-items:center}.section-head h2{margin:0 0 12px}.section-head span{color:var(--muted)}.empty{padding:17px;border:1px dashed #d5dfca;border-radius:12px;color:#829078;background:#fbfcf7}.entry{display:flex;justify-content:space-between;gap:15px;padding:14px 0;border-top:1px solid var(--line)}.entry h3{margin:0 0 4px;font-size:16px}.entry p{margin:0 0 5px;color:#5e6b59;white-space:pre-wrap}.entry small{color:var(--muted)}.delete{align-self:center;border:1px solid #e4caca;color:#8b4444;background:#fffafa;border-radius:9px;padding:7px 10px}.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.auth-card{width:min(100%,440px);padding:30px}.auth-card .brand-mark{margin-bottom:18px}.auth-card h1{margin:4px 0 8px}.auth-card form{display:grid;gap:14px;margin-top:22px}.auth-actions{display:flex;gap:10px;flex-wrap:wrap}.muted,.notice{color:var(--muted);font-size:13px}.notice{min-height:20px;margin-bottom:0;overflow-wrap:anywhere}
 
-@media(max-width:800px){
-  .app-shell{
-    grid-template-columns:minmax(0,1fr);
+import { createClient } from '@supabase/supabase-js';
+import './style.css';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabase = createClient(supabaseUrl, supabaseKey);
+
+const pages = [
+  ['day', '☀', 'Мой день'],
+  ['events', '▦', 'События и напоминания'],
+  ['photos', '▧', 'Фотодневник'],
+  ['results', '✎', 'Небольшие итоги дня'],
+  ['watched', '▷', 'Что я посмотрела'],
+  ['read', '▤', 'Что я прочитала'],
+  ['done', '✓', 'Что я сделала'],
+  ['projects', '◇', 'Большие дела'],
+  ['utilities', '⌂', 'Оплата коммунальных услуг'],
+  ['archive', '▣', 'Архив']
+];
+
+const stages = [
+  ['morning', 'Утро'],
+  ['day', 'День'],
+  ['evening', 'Вечер']
+];
+
+let currentPage = 'day';
+let entries = [];
+let user = null;
+
+const app = document.querySelector('#app');
+
+const escapeHtml = value =>
+  String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+
+function localDate(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function formatDate(value) {
+  if (!value) return '';
+  const [year, month, day] = value.split('-').map(Number);
+  return new Intl.DateTimeFormat('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    weekday: 'long'
+  }).format(new Date(year, month - 1, day));
+}
+
+function getTasks() {
+  return entries.filter(item =>
+    item.section === 'day' && item.content?.kind === 'task'
+  );
+}
+
+function renderAuth(message = '') {
+  app.innerHTML = `
+    <main class="auth-wrap">
+      <section class="auth-card">
+        <div class="brand-mark">А</div>
+        <h1>Здесь и сейчас</h1>
+        <p class="eyebrow">Замечай важное. Сохраняй своё.</p>
+        <p class="muted">Войди, чтобы открыть свои записи с любого устройства.</p>
+        <form id="auth-form">
+          <label>Электронная почта
+            <input name="email" type="email" autocomplete="email" required placeholder="name@example.com">
+          </label>
+          <label>Пароль
+            <input name="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Не менее 6 символов">
+          </label>
+          <div class="auth-actions">
+            <button class="primary" type="submit">Войти</button>
+            <button class="secondary" type="button" id="signup">Создать аккаунт</button>
+          </div>
+        </form>
+        <p class="notice" id="auth-message">${escapeHtml(message)}</p>
+      </section>
+    </main>`;
+
+  document.querySelector('#auth-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email: data.get('email'),
+      password: data.get('password')
+    });
+
+    if (error) renderAuth(error.message);
+  });
+
+  document.querySelector('#signup').addEventListener('click', async () => {
+    const form = document.querySelector('#auth-form');
+    const email = form.email.value.trim();
+    const password = form.password.value;
+
+    if (!email || password.length < 6) {
+      document.querySelector('#auth-message').textContent =
+        'Укажи почту и пароль не короче 6 символов.';
+      return;
+    }
+
+    const { error } = await supabase.auth.signUp({ email, password });
+
+    document.querySelector('#auth-message').textContent = error
+      ? error.message
+      : 'Проверь почту: если подтверждение включено, перейди по ссылке из письма, затем войди.';
+  });
+}
+
+function renderTask(item) {
+  const content = item.content || {};
+
+  return `
+    <article class="entry day-task ${content.completed ? 'task-completed' : ''}">
+      <label class="task-check">
+        <input
+          type="checkbox"
+          data-complete="${item.id}"
+          ${content.completed ? 'checked' : ''}
+          aria-label="Отметить выполнение"
+        >
+      </label>
+      <div class="task-info">
+        <h3>${escapeHtml(item.title || 'Без названия')}</h3>
+        ${content.body ? `<p>${escapeHtml(content.body)}</p>` : ''}
+        <small>
+          ${escapeHtml(content.time || 'Время не указано')}
+          · ${escapeHtml(stages.find(s => s[0] === content.stage)?.[1] || 'Без этапа')}
+        </small>
+      </div>
+      <button class="delete" data-delete="${item.id}" aria-label="Удалить задачу">Удалить</button>
+    </article>`;
+}
+
+function renderTaskGroup(title, tasks) {
+  const completed = tasks.filter(task => task.content?.completed).length;
+
+  return `
+    <section class="task-group">
+      <div class="section-head">
+        <h2>${title}</h2>
+        <span>${completed} из ${tasks.length}</span>
+      </div>
+      ${tasks.length
+        ? tasks.map(renderTask).join('')
+        : '<div class="empty">Задач пока нет.</div>'}
+    </section>`;
+}
+
+function renderDay() {
+  const today = localDate();
+
+  const tasks = getTasks()
+    .filter(task => task.entry_date >= today)
+    .sort((a, b) =>
+      a.entry_date.localeCompare(b.entry_date) ||
+      (a.content?.time || '99:99').localeCompare(b.content?.time || '99:99')
+    );
+
+  const todayTasks = tasks.filter(task => task.entry_date === today);
+  const upcoming = tasks.filter(task => task.entry_date > today);
+  const completed = todayTasks.filter(task => task.content?.completed).length;
+  const progress = todayTasks.length
+    ? Math.round(completed / todayTasks.length * 100)
+    : 0;
+
+  const groups = stages.map(([id, label]) => {
+    const group = todayTasks.filter(task => task.content?.stage === id);
+    return `
+      <div class="agenda-stage">
+        <div class="agenda-stage-title">
+          <h3>${label}</h3>
+          <span>${group.filter(task => task.content?.completed).length} из ${group.length}</span>
+        </div>
+        ${group.length
+          ? group.map(renderTask).join('')
+          : '<p class="agenda-empty">Задач пока нет</p>'}
+      </div>`;
+  }).join('');
+
+  const dates = [...new Set(upcoming.map(task => task.entry_date))];
+
+  return `
+    <section class="day-progress compact-progress">
+      <div class="section-head">
+        <h2>План на сегодня</h2>
+        <span>${completed} из ${todayTasks.length} выполнено</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" style="width:${progress}%"></div>
+      </div>
+    </section>
+
+    <section class="panel day-panel compact-day-panel">
+      <h2>Добавить задачу</h2>
+      <form id="task-form" class="task-form compact-task-form">
+        <label>Что нужно сделать?
+          <input name="title" required maxlength="180" placeholder="Например, сходить в магазин">
+        </label>
+        <div class="task-fields">
+          <label>Дата
+            <input name="entry_date" type="date" value="${today}" required>
+          </label>
+          <label>Время
+            <input name="time" type="time">
+          </label>
+          <label>Этап дня
+            <select name="stage">
+              <option value="morning">Утро</option>
+              <option value="day" selected>День</option>
+              <option value="evening">Вечер</option>
+            </select>
+          </label>
+        </div>
+        <label>Подробности
+          <textarea name="body" rows="1" placeholder="Дополнительная информация (необязательно)"></textarea>
+        </label>
+        <button class="primary" type="submit">+ Добавить задачу</button>
+      </form>
+    </section>
+
+    <section class="entries day-agenda">
+      ${groups}
+    </section>
+
+    <section class="entries upcoming-entries compact-upcoming">
+      <div class="section-head">
+        <h2>Ближайшие дни</h2>
+        <span>${upcoming.length} задач</span>
+      </div>
+      ${dates.length
+        ? dates.map(date => `
+            <div class="upcoming-day">
+              <h3>${escapeHtml(formatDate(date))}</h3>
+              ${upcoming.filter(task => task.entry_date === date).map(renderTask).join('')}
+            </div>
+          `).join('')
+        : '<p class="agenda-empty">Предстоящих задач пока нет</p>'}
+    </section>`;
+}
+
+function render() {
+  const active = pages.find(p => p[0] === currentPage) || pages[0];
+  const visible = entries.filter(item => item.section === currentPage);
+
+  app.innerHTML = `
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">А</div>
+          <div>
+            <b>Здесь и сейчас</b>
+            <small>Замечай важное. Сохраняй своё.</small>
+          </div>
+          <button id="menu-toggle" class="menu-toggle" aria-label="Открыть меню" aria-expanded="false">☰</button>
+        </div>
+
+        <nav id="main-nav">
+          ${pages.map(([id, icon, label]) =>
+            `<button data-page="${id}" class="${id === currentPage ? 'active' : ''}">
+              <span>${icon}</span>${label}
+            </button>`
+          ).join('')}
+        </nav>
+
+        <div class="side-bottom">
+          <span>${escapeHtml(user.email)}</span>
+          <button id="logout" class="logout">Выйти</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="top">
+          <div>
+            <p class="eyebrow">Личное пространство</p>
+            <h1>${active[2]}</h1>
+          </div>
+          <div class="date">${formatDate(localDate())}</div>
+        </header>
+
+        ${currentPage === 'day'
+          ? renderDay()
+          : `
+            <section class="welcome">
+              <div>
+                <h2>Хорошего дня!</h2>
+                <p>Твои планы и записи хранятся в личном аккаунте.</p>
+              </div>
+              <span class="leaf">✿</span>
+            </section>
+            <section class="panel">
+              <form id="entry-form" class="entry-form">
+                <label>Новая запись
+                  <input name="title" required maxlength="180" placeholder="Напиши, что хочешь сохранить">
+                </label>
+                <label>Дата
+                  <input name="entry_date" type="date">
+                </label>
+                <label>Подробности
+                  <textarea name="body" rows="3" placeholder="Дополнительная информация (необязательно)"></textarea>
+                </label>
+                <button class="primary" type="submit">Сохранить запись</button>
+              </form>
+            </section>
+            <section class="entries">
+              <div class="section-head">
+                <h2>Записи</h2>
+                <span>${visible.length}</span>
+              </div>
+              ${visible.length
+                ? visible.map(item => `
+                    <article class="entry">
+                      <div>
+                        <h3>${escapeHtml(item.title || 'Без названия')}</h3>
+                        <p>${escapeHtml(item.content?.body || '')}</p>
+                        <small>${escapeHtml(item.entry_date || '')}</small>
+                      </div>
+                      <button class="delete" data-delete="${item.id}" aria-label="Удалить запись">Удалить</button>
+                    </article>
+                  `).join('')
+                : '<div class="empty">Пока здесь нет записей. Добавь первую запись выше.</div>'}
+            </section>`}
+      </main>
+    </div>`;
+
+  document.querySelectorAll('[data-page]').forEach(button => {
+    button.addEventListener('click', () => {
+      currentPage = button.dataset.page;
+      render();
+    });
+  });
+
+  document.querySelector('#menu-toggle').addEventListener('click', () => {
+    const nav = document.querySelector('#main-nav');
+    const toggle = document.querySelector('#menu-toggle');
+    const isOpen = nav.classList.toggle('menu-open');
+    toggle.setAttribute('aria-expanded', String(isOpen));
+    toggle.setAttribute('aria-label', isOpen ? 'Закрыть меню' : 'Открыть меню');
+  });
+
+  document.querySelector('#logout').addEventListener('click', async () => {
+    await supabase.auth.signOut();
+  });
+
+  if (currentPage === 'day') {
+    document.querySelector('#task-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const data = new FormData(e.currentTarget);
+
+      const { error } = await supabase.from('planner_entries').insert({
+        user_id: user.id,
+        section: 'day',
+        title: data.get('title'),
+        entry_date: data.get('entry_date'),
+        content: {
+          kind: 'task',
+          time: data.get('time') || '',
+          stage: data.get('stage'),
+          body: data.get('body') || '',
+          completed: false
+        }
+      });
+
+      if (error) return alert('Не удалось добавить задачу: ' + error.message);
+
+      await loadEntries();
+      render();
+    });
+
+    document.querySelectorAll('[data-complete]').forEach(input => {
+      input.addEventListener('change', async () => {
+        const item = entries.find(entry => entry.id === input.dataset.complete);
+        if (!item) return;
+
+        const { error } = await supabase.from('planner_entries')
+          .update({
+            content: {
+              ...item.content,
+              completed: input.checked
+            }
+          })
+          .eq('id', item.id);
+
+        if (error) {
+          alert('Не удалось обновить задачу: ' + error.message);
+          return;
+        }
+
+        await loadEntries();
+        render();
+      });
+    });
+  } else {
+    document.querySelector('#entry-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const data = new FormData(e.currentTarget);
+
+      const { error } = await supabase.from('planner_entries').insert({
+        user_id: user.id,
+        section: currentPage,
+        title: data.get('title'),
+        entry_date: data.get('entry_date') || null,
+        content: { body: data.get('body') || '' }
+      });
+
+      if (error) return alert('Не удалось сохранить запись: ' + error.message);
+
+      await loadEntries();
+      render();
+    });
   }
 
-  .sidebar{
-    min-width:0;
-    padding:13px 13px 10px;
-    gap:10px;
+  document.querySelectorAll('[data-delete]').forEach(button => {
+    button.addEventListener('click', async () => {
+      if (!confirm('Удалить эту запись?')) return;
+
+      const { error } = await supabase.from('planner_entries')
+        .delete()
+        .eq('id', button.dataset.delete);
+
+      if (error) return alert('Не удалось удалить запись: ' + error.message);
+
+      await loadEntries();
+      render();
+    });
+  });
+}
+
+async function loadEntries() {
+  const { data, error } = await supabase.from('planner_entries')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  entries = data || [];
+}
+
+supabase.auth.onAuthStateChange(async (_event, session) => {
+  user = session?.user || null;
+
+  if (!user) {
+    renderAuth();
+    return;
   }
 
-  .brand{
-    padding:0 5px 10px;
+  try {
+    await loadEntries();
+    render();
+  } catch (error) {
+    app.innerHTML = `
+      <main class="auth-wrap">
+        <section class="auth-card">
+          <h2>Не удалось загрузить записи</h2>
+          <p>${escapeHtml(error.message)}</p>
+        </section>
+      </main>`;
+  }
+});
+
+async function initializeApp() {
+  const { data: { session }, error } = await supabase.auth.getSession();
+
+  if (error) {
+    renderAuth(error.message);
+    return;
   }
 
-  .sidebar nav{
-    display:flex;
-    overflow-x:auto;
-    max-width:100%;
-    min-width:0;
-    padding-bottom:4px;
-  }
-
-  .sidebar nav button{
-    white-space:nowrap;
-    flex:none;
-    padding:9px 10px;
-    font-size:13px;
-  }
-
-  .side-bottom{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-  }
-
-  .main{
-    min-width:0;
-    width:100%;
-    padding:20px 14px;
-  }
-
-  .panel,.entries,.welcome{
-    min-width:0;
-    max-width:100%;
-  }
-
-  .entry-form{
-    grid-template-columns:minmax(0,1fr);
-  }
-
-  .entry-form label:nth-child(3){
-    grid-column:auto;
-  }
-
-  .date{
-    display:none;
-  }
-
-  .welcome{
-    padding:18px;
-  }
-
-  .leaf{
-    font-size:32px;
+  if (session?.user) {
+    user = session.user;
+    try {
+      await loadEntries();
+      render();
+    } catch (error) {
+      renderAuth(error.message);
+    }
+  } else {
+    renderAuth();
   }
 }
 
-.menu-toggle {
-  display: none;
-}
-
-@media(max-width:800px) {
-  .brand {
-    position: relative;
-  }
-
-  .menu-toggle {
-    display: block;
-    margin-left: auto;
-    border: 1px solid #ffffff55;
-    border-radius: 10px;
-    background: transparent;
-    color: white;
-    font-size: 23px;
-    padding: 5px 12px;
-  }
-
-  .sidebar nav {
-    display: none;
-    flex-direction: column;
-    overflow: visible;
-    padding: 8px 0;
-  }
-
-  .sidebar nav.menu-open {
-    display: flex;
-  }
-
-  .sidebar nav button {
-    width: 100%;
-    white-space: normal;
-    text-align: left;
-  }
-}
-
-@media (max-width: 800px) {
-  .entry-form,
-  .entry-form label {
-    min-width: 0;
-    width: 100%;
-  }
-
-  .entry-form input,
-  .entry-form textarea,
-  .entry-form button {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-  }
-
-  .entry-form input,
-  .entry-form textarea {
-    font-size: 16px;
-  }
-
-  .panel,
-  .entries {
-    padding: 16px;
-  }
-
-  .welcome {
-    gap: 12px;
-  }
-
-  .welcome h2 {
-    font-size: 23px;
-  }
-
-  .welcome p {
-    font-size: 16px;
-  }
-
-  .entry-form {
-    gap: 12px;
-  }
-}
-
-/* ===== Планировщик: общая компоновка ===== */
-
-.day-progress,
-.day-panel,
-.day-entries,
-.upcoming-entries {
-  width: 100%;
-  min-width: 0;
-}
-
-.day-progress {
-  padding: 20px 22px;
-  margin-bottom: 18px;
-}
-
-.day-panel {
-  padding: 24px;
-  margin-bottom: 18px;
-}
-
-.day-panel h2 {
-  margin: 0 0 22px;
-  font-size: 21px;
-}
-
-.task-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
-  width: 100%;
-}
-
-.task-form > label {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 7px;
-  width: 100%;
-  min-width: 0;
-  font-size: 14px;
-}
-
-.task-form input,
-.task-form textarea,
-.task-form select {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: white;
-  color: var(--ink);
-  font: inherit;
-  font-weight: 400;
-}
-
-.task-form textarea {
-  min-height: 80px;
-  resize: vertical;
-}
-
-.task-fields {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  width: 100%;
-}
-
-.task-fields label {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: 7px;
-  min-width: 0;
-}
-
-.task-form button {
-  justify-self: start;
-  min-height: 44px;
-  padding: 11px 22px;
-}
-
-/* ===== Группы задач ===== */
-
-.day-entries {
-  display: grid;
-  gap: 14px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-}
-
-.day-entries .task-group {
-  margin: 0;
-  padding: 20px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: var(--shadow);
-}
-
-.task-group .section-head {
-  margin-bottom: 12px;
-}
-
-.task-group .section-head h2 {
-  font-size: 19px;
-  margin: 0;
-}
-
-.task-group .empty {
-  padding: 14px 16px;
-}
-
-.day-task {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.day-task:last-child {
-  border-bottom: 0;
-}
-
-.task-check {
-  display: flex;
-  flex: 0 0 24px;
-  align-items: center;
-}
-
-.task-check input {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--forest);
-}
-
-.task-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.task-info h3 {
-  overflow-wrap: anywhere;
-}
-
-.day-task .delete {
-  flex: none;
-}
-
-/* ===== Ближайшие дни ===== */
-
-.upcoming-entries {
-  padding: 20px;
-}
-
-.upcoming-entries .task-group {
-  margin-top: 16px;
-}
-
-.upcoming-entries .task-group .section-head h2 {
-  font-size: 16px;
-}
-
-/* ===== Адаптация для планшетов и телефонов ===== */
-
-@media (max-width: 800px) {
-  .main {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    padding: 18px 14px;
-  }
-
-  .top {
-    align-items: flex-start;
-    flex-wrap: wrap;
-  }
-
-  .top h1 {
-    font-size: 27px;
-  }
-
-  .day-progress,
-  .day-panel,
-  .upcoming-entries {
-    padding: 16px;
-  }
-
-  .task-fields {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-
-  .task-form {
-    gap: 15px;
-  }
-
-  .task-form label {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .task-form input,
-  .task-form textarea,
-  .task-form select {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    font-size: 16px;
-  }
-
-  .task-form button {
-    width: 100%;
-    justify-self: stretch;
-  }
-
-  .day-entries .task-group {
-    padding: 16px;
-  }
-
-  .day-task {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .task-info {
-    flex: 1 1 calc(100% - 40px);
-  }
-
-  .day-task .delete {
-    margin-left: 34px;
-  }
-
-  .section-head {
-    gap: 10px;
-  }
-
-  .section-head h2 {
-    font-size: 18px;
-  }
-}
-
-
-@media (max-width: 800px) {
-  .main {
-    padding: 10px;
-  }
-
-  .welcome {
-    padding: 11px 13px;
-    margin-bottom: 10px;
-    border-radius: 13px;
-  }
-
-  .welcome h2 {
-    font-size: 17px;
-    margin-bottom: 2px;
-  }
-
-  .welcome p {
-    font-size: 12px;
-  }
-
-  .leaf {
-    font-size: 25px;
-  }
-
-  .day-progress,
-  .day-panel,
-  .day-entries .task-group,
-  .upcoming-entries {
-    padding: 11px;
-    margin-bottom: 10px;
-    border-radius: 13px;
-  }
-
-  .day-progress .section-head {
-    margin-bottom: 7px;
-  }
-
-  .day-progress h2,
-  .day-panel h2 {
-    font-size: 17px;
-  }
-
-  .day-panel h2 {
-    margin-bottom: 11px;
-  }
-
-  .task-form {
-    gap: 9px;
-  }
-
-  .task-form label {
-    gap: 4px;
-    font-size: 12px;
-  }
-
-  .task-fields {
-    gap: 8px;
-  }
-
-  .task-form input,
-  .task-form select {
-    min-height: 38px;
-    padding: 7px 9px;
-    border-radius: 8px;
-  }
-
-  .task-form textarea {
-    min-height: 52px;
-    padding: 7px 9px;
-    border-radius: 8px;
-  }
-
-  .task-form button {
-    min-height: 40px;
-    padding: 8px 14px;
-    font-size: 13px;
-  }
-
-  .day-entries {
-    gap: 8px;
-  }
-
-  .task-group .section-head {
-    margin-bottom: 6px;
-  }
-
-  .task-group .section-head h2 {
-    font-size: 16px;
-  }
-
-  .task-group .empty {
-    min-height: 42px;
-    padding: 9px 11px;
-    font-size: 13px;
-  }
-
-  .day-task {
-    padding: 8px 0;
-    gap: 8px;
-  }
-
-  .task-info h3 {
-    font-size: 14px;
-  }
-
-  .task-info p,
-  .task-info small {
-    font-size: 12px;
-  }
-
-  .day-task .delete {
-    padding: 5px 8px;
-    font-size: 12px;
-  }
-
-  .upcoming-entries .section-head h2 {
-    font-size: 17px;
-  }
-}
-
-/* Компактный планировщик */
-
-.compact-progress {
-  padding: 12px 16px;
-  margin: 0 0 12px;
-}
-
-.compact-progress .section-head {
-  margin-bottom: 8px;
-}
-
-.compact-progress h2 {
-  font-size: 18px;
-  margin: 0;
-}
-
-.compact-day-panel {
-  padding: 16px;
-  margin-bottom: 12px;
-}
-
-.compact-day-panel h2 {
-  font-size: 18px;
-  margin-bottom: 12px;
-}
-
-.compact-task-form {
-  gap: 10px;
-}
-
-.compact-task-form label {
-  gap: 4px;
-  font-size: 12px;
-}
-
-.compact-task-form input,
-.compact-task-form select {
-  min-height: 38px;
-  padding: 7px 10px;
-}
-
-.compact-task-form textarea {
-  min-height: 42px;
-  padding: 7px 10px;
-}
-
-.compact-task-form button {
-  min-height: 38px;
-  padding: 8px 15px;
-  font-size: 13px;
-}
-
-.day-agenda {
-  padding: 0;
-  margin: 0 0 12px;
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  box-shadow: var(--shadow);
-  overflow: hidden;
-}
-
-.agenda-stage {
-  padding: 10px 15px;
-}
-
-.agenda-stage + .agenda-stage {
-  border-top: 1px solid var(--line);
-}
-
-.agenda-stage-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.agenda-stage-title h3 {
-  margin: 0;
-  font-size: 15px;
-}
-
-.agenda-stage-title span {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.agenda-empty {
-  margin: 4px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.agenda-stage .day-task {
-  padding: 7px 0;
-}
-
-.compact-upcoming {
-  padding: 13px 15px;
-  margin-top: 0;
-}
-
-.compact-upcoming .section-head {
-  margin-bottom: 6px;
-}
-
-.compact-upcoming .section-head h2 {
-  margin: 0;
-  font-size: 17px;
-}
-
-.upcoming-day {
-  padding: 7px 0;
-  border-top: 1px solid var(--line);
-}
-
-.upcoming-day h3 {
-  margin: 0 0 4px;
-  font-size: 13px;
-  color: var(--olive);
-}
-
-.upcoming-day .day-task {
-  padding: 6px 0;
-}
-
-@media (max-width: 800px) {
-  .compact-progress {
-    padding: 10px 12px;
-    margin-bottom: 8px;
-  }
-
-  .compact-progress h2 {
-    font-size: 16px;
-  }
-
-  .compact-progress .section-head span {
-    font-size: 12px;
-  }
-
-  .compact-day-panel {
-    padding: 12px;
-    margin-bottom: 8px;
-  }
-
-  .compact-day-panel h2 {
-    font-size: 16px;
-    margin-bottom: 9px;
-  }
-
-  .compact-task-form {
-    gap: 8px;
-  }
-
-  .compact-task-form label {
-    font-size: 12px;
-  }
-
-  .compact-task-form input,
-  .compact-task-form select {
-    min-height: 36px;
-    padding: 6px 9px;
-    font-size: 16px;
-  }
-
-  .compact-task-form textarea {
-    min-height: 38px;
-    font-size: 16px;
-  }
-
-  .compact-task-form button {
-    min-height: 38px;
-    padding: 7px 12px;
-  }
-
-  .day-agenda {
-    margin-bottom: 8px;
-  }
-
-  .agenda-stage {
-    padding: 8px 12px;
-  }
-
-  .agenda-stage-title h3 {
-    font-size: 14px;
-  }
-
-  .agenda-empty {
-    font-size: 12px;
-  }
-
-  .compact-upcoming {
-    padding: 10px 12px;
-  }
-}
+initializeApp().catch(error => renderAuth(error.message));

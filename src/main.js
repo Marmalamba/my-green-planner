@@ -26,7 +26,7 @@ function renderAuth(message = '') {
     <main class="auth-wrap">
       <section class="auth-card">
         <div class="brand-mark">М</div>
-        <p class="eyebrow">Личное пространство</p>
+        <p class="eyebrow">Замечай важное. Сохраняй своё.</p>
         <h1>Здесь и сейчас</h1>
         <p class="muted">Войди, чтобы открыть свои записи с любого устройства.</p>
         <form id="auth-form">

@@ -25,7 +25,7 @@ function renderAuth(message = '') {
   app.innerHTML = `
     <main class="auth-wrap">
       <section class="auth-card">
-      <div class="brand-mark">М</div>
+      <div class="brand-mark">A</div>
 <h1>Здесь и сейчас</h1>
 <p class="eyebrow">Замечай важное. Сохраняй своё.</p>
 <p class="muted">Войди, чтобы открыть свои записи с любого устройства.</p>

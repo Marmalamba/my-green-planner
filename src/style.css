@@ -984,23 +984,19 @@ input[type="time"]::-webkit-date-and-time-value {
 
 @media (min-width: 801px) {
   .compact-progress {
-    background: #dce8ca;
-    border-color: #cbdcaf;
-  }
+  background: #78994f;
+  border-color: #78994f;
+}
 
-  .compact-progress .section-head h2 {
-    color: #315b38;
-  }
+.compact-progress .section-head h2,
+.compact-progress .section-head span {
+  color: #ffffff;
+}
 
-  .compact-progress .section-head span {
-    color: #637750;
-  }
+.compact-progress .progress-track {
+  background: #a5bd7d;
+}
 
-  .compact-progress .progress-track {
-    background: #c5d8ad;
-  }
-
-  .compact-progress .progress-fill {
-    background: #648b46;
-  }
+.compact-progress .progress-fill {
+  background: #f0f5df;
 }

@@ -63,12 +63,26 @@ function render() {
   const active = pages.find(p => p[0] === currentPage) || pages[0];
   const visible = entries.filter(item => item.section === currentPage);
   app.innerHTML = `
-    <div class="app-shell">
-      <aside class="sidebar">
-        <div class="brand"><div class="brand-mark">М</div><div><b>Мой зелёный план</b><small>личное пространство</small></div></div>
-        <nav>${pages.map(([id, icon, label]) => `<button data-page="${id}" class="${id === currentPage ? 'active' : ''}"><span>${icon}</span>${label}</button>`).join('')}</nav>
-        <div class="side-bottom"><span>${escapeHtml(user.email)}</span><button id="logout" class="logout">Выйти</button></div>
-      </aside>
+    <div class="app-shell">      
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">М</div>
+    <div>
+      <b>Мой зелёный план</b>
+      <small>личное пространство</small>
+    </div>
+    <button id="menu-toggle" class="menu-toggle" aria-label="Открыть меню" aria-expanded="false">☰</button>
+  </div>
+
+  <nav id="main-nav">
+    ${pages.map(([id, icon, label]) => `<button data-page="${id}" class="${id === currentPage ? 'active' : ''}"><span>${icon}</span>${label}</button>`).join('')}
+  </nav>
+
+  <div class="side-bottom">
+    <span>${escapeHtml(user.email)}</span>
+    <button id="logout" class="logout">Выйти</button>
+  </div>
+</aside>
       <main class="main">
         <header class="top"><div><p class="eyebrow">Личное пространство</p><h1>${active[2]}</h1></div><div class="date">${new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',weekday:'long'}).format(new Date())}</div></header>
         <section class="welcome"><div><h2>Хорошего дня!</h2><p>Твои планы и записи хранятся в личном аккаунте.</p></div><span class="leaf">✿</span></section>

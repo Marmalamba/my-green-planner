@@ -148,3 +148,276 @@
     gap: 12px;
   }
 }
+
+/* ===== Планировщик: общая компоновка ===== */
+
+.day-progress,
+.day-panel,
+.day-entries,
+.upcoming-entries {
+  width: 100%;
+  min-width: 0;
+}
+
+.day-progress {
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+
+.day-panel {
+  padding: 24px;
+  margin-bottom: 18px;
+}
+
+.day-panel h2 {
+  margin: 0 0 22px;
+  font-size: 21px;
+}
+
+.task-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  width: 100%;
+}
+
+.task-form > label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  font-size: 14px;
+}
+
+.task-form input,
+.task-form textarea,
+.task-form select {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+
+.task-form textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.task-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.task-fields label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 7px;
+  min-width: 0;
+}
+
+.task-form button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 11px 22px;
+}
+
+/* ===== Группы задач ===== */
+
+.day-entries {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+.day-entries .task-group {
+  margin: 0;
+  padding: 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.task-group .section-head {
+  margin-bottom: 12px;
+}
+
+.task-group .section-head h2 {
+  font-size: 19px;
+  margin: 0;
+}
+
+.task-group .empty {
+  padding: 14px 16px;
+}
+
+.day-task {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.day-task:last-child {
+  border-bottom: 0;
+}
+
+.task-check {
+  display: flex;
+  flex: 0 0 24px;
+  align-items: center;
+}
+
+.task-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--forest);
+}
+
+.task-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-info h3 {
+  overflow-wrap: anywhere;
+}
+
+.day-task .delete {
+  flex: none;
+}
+
+/* ===== Ближайшие дни ===== */
+
+.upcoming-entries {
+  padding: 20px;
+}
+
+.upcoming-entries .task-group {
+  margin-top: 16px;
+}
+
+.upcoming-entries .task-group .section-head h2 {
+  font-size: 16px;
+}
+
+/* ===== Адаптация для планшетов и телефонов ===== */
+
+@media (max-width: 800px) {
+  .main {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 18px 14px;
+  }
+
+  .top {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .top h1 {
+    font-size: 27px;
+  }
+
+  .day-progress,
+  .day-panel,
+  .upcoming-entries {
+    padding: 16px;
+  }
+
+  .task-fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .task-form {
+    gap: 15px;
+  }
+
+  .task-form label {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .task-form input,
+  .task-form textarea,
+  .task-form select {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  .task-form button {
+    width: 100%;
+    justify-self: stretch;
+  }
+
+  .day-entries .task-group {
+    padding: 16px;
+  }
+
+  .day-task {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .task-info {
+    flex: 1 1 calc(100% - 40px);
+  }
+
+  .day-task .delete {
+    margin-left: 34px;
+  }
+
+  .section-head {
+    gap: 10px;
+  }
+
+  .section-head h2 {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 400px) {
+  .main {
+    padding: 14px 10px;
+  }
+
+  .day-progress,
+  .day-panel,
+  .day-entries .task-group,
+  .upcoming-entries {
+    padding: 13px;
+  }
+
+  .day-progress .section-head {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .day-progress .section-head span {
+    font-size: 12px;
+  }
+
+  .task-group .section-head h2 {
+    font-size: 17px;
+  }
+}

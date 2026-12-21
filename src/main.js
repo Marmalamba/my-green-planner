@@ -100,10 +100,18 @@ function render() {
         </section>
       </main>
     </div>`;
-  document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', async () => {
-    currentPage = button.dataset.page;
-    await loadEntries(); render();
-  }));
+document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', async () => {
+  currentPage = button.dataset.page;
+  await loadEntries();
+  render();
+}));
+document.querySelector('#menu-toggle').addEventListener('click', () => {
+  const nav = document.querySelector('#main-nav');
+  const toggle = document.querySelector('#menu-toggle');
+  const isOpen = nav.classList.toggle('menu-open');
+  toggle.setAttribute('aria-expanded', String(isOpen));
+  toggle.setAttribute('aria-label', isOpen ? 'Закрыть меню' : 'Открыть меню');
+});
   document.querySelector('#logout').addEventListener('click', async () => {
     await supabase.auth.signOut();
   });

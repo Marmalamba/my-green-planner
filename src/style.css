@@ -106,3 +106,45 @@
     text-align: left;
   }
 }
+
+@media (max-width: 800px) {
+  .entry-form,
+  .entry-form label {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .entry-form input,
+  .entry-form textarea,
+  .entry-form button {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .entry-form input,
+  .entry-form textarea {
+    font-size: 16px;
+  }
+
+  .panel,
+  .entries {
+    padding: 16px;
+  }
+
+  .welcome {
+    gap: 12px;
+  }
+
+  .welcome h2 {
+    font-size: 23px;
+  }
+
+  .welcome p {
+    font-size: 16px;
+  }
+
+  .entry-form {
+    gap: 12px;
+  }
+}

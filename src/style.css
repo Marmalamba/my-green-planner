@@ -68,3 +68,41 @@
     font-size:32px;
   }
 }
+
+.menu-toggle {
+  display: none;
+}
+
+@media(max-width:800px) {
+  .brand {
+    position: relative;
+  }
+
+  .menu-toggle {
+    display: block;
+    margin-left: auto;
+    border: 1px solid #ffffff55;
+    border-radius: 10px;
+    background: transparent;
+    color: white;
+    font-size: 23px;
+    padding: 5px 12px;
+  }
+
+  .sidebar nav {
+    display: none;
+    flex-direction: column;
+    overflow: visible;
+    padding: 8px 0;
+  }
+
+  .sidebar nav.menu-open {
+    display: flex;
+  }
+
+  .sidebar nav button {
+    width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
+}

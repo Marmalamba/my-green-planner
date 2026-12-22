@@ -1,4 +1,3 @@
-
 import { createClient } from '@supabase/supabase-js';
 import './style.css';
 
@@ -28,6 +27,7 @@ const stages = [
 let currentPage = 'day';
 let entries = [];
 let user = null;
+let photoUrls = {};
 
 const app = document.querySelector('#app');
 
@@ -77,6 +77,114 @@ function getEvents() {
   return entries.filter(item =>
     item.section === 'events' && item.content?.kind === 'event'
   );
+}
+
+async function compressPhoto(file) {
+  if (!file.type.startsWith('image/')) {
+    throw new Error('Выбери файл изображения.');
+  }
+
+  if (file.type === 'image/gif') {
+    throw new Error('GIF пока не поддерживается. Выбери JPG, PNG или WebP.');
+  }
+
+  const image = await createImageBitmap(file);
+  const maxSide = 1600;
+  const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
+  const canvas = document.createElement('canvas');
+
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+
+  const context = canvas.getContext('2d');
+  if (!context) {
+    image.close();
+    throw new Error('Не удалось обработать изображение в браузере.');
+  }
+
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  image.close();
+
+  const blob = await new Promise((resolve, reject) => {
+    canvas.toBlob(result => {
+      if (result) resolve(result);
+      else reject(new Error('Не удалось сжать фотографию.'));
+    }, 'image/webp', 0.78);
+  });
+
+  return blob;
+}
+
+async function loadPhotoUrls() {
+  photoUrls = {};
+  const photos = entries.filter(item =>
+    item.section === 'photos' && item.content?.kind === 'photo' && item.content?.path
+  );
+
+  await Promise.all(photos.map(async item => {
+    const { data, error } = await supabase.storage
+      .from('planner-photos')
+      .createSignedUrl(item.content.path, 60 * 60);
+
+    if (!error && data?.signedUrl) {
+      photoUrls[item.id] = data.signedUrl;
+    }
+  }));
+}
+
+function renderPhotos() {
+  const photos = entries
+    .filter(item => item.section === 'photos' && item.content?.kind === 'photo')
+    .sort((a, b) =>
+      (b.entry_date || '').localeCompare(a.entry_date || '') ||
+      (b.created_at || '').localeCompare(a.created_at || '')
+    );
+
+  return `
+    <section class="panel photo-panel">
+      <h2>Добавить фотографии</h2>
+      <p class="photo-help">Фотографии автоматически уменьшаются и сохраняются в формате WebP.</p>
+      <form id="photo-form" class="entry-form">
+        <label>Выбрать фотографии
+          <input name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple required>
+        </label>
+        <label>Дата
+          <input name="entry_date" type="date" value="${localDate()}" required>
+        </label>
+        <label>Подпись
+          <input name="title" maxlength="180" placeholder="Например, прогулка в парке">
+        </label>
+        <label>Заметка
+          <textarea name="body" rows="2" placeholder="Что хочется сохранить об этом дне?"></textarea>
+        </label>
+        <p class="photo-help">Можно выбрать несколько фотографий. Каждая будет сохранена отдельной записью.</p>
+        <button class="primary" type="submit">Загрузить фотографии</button>
+      </form>
+    </section>
+
+    <section class="entries photo-gallery-section">
+      <div class="section-head">
+        <h2>Мой фотодневник</h2>
+        <span>${photos.length} фото</span>
+      </div>
+      ${photos.length
+        ? `<div class="photo-gallery">
+            ${photos.map(item => `
+              <article class="photo-card">
+                ${photoUrls[item.id]
+                  ? `<img src="${photoUrls[item.id]}" alt="${escapeHtml(item.title || 'Фотография из дневника')}" loading="lazy">`
+                  : '<div class="photo-unavailable">Фотография временно недоступна</div>'}
+                <div class="photo-card-info">
+                  <small>${escapeHtml(formatShortDate(item.entry_date))}</small>
+                  ${item.title ? `<h3>${escapeHtml(item.title)}</h3>` : ''}
+                  ${item.content?.body ? `<p>${escapeHtml(item.content.body)}</p>` : ''}
+                  <button class="delete" data-delete="${item.id}" aria-label="Удалить фотографию">Удалить</button>
+                </div>
+              </article>
+            `).join('')}
+          </div>`
+        : '<div class="empty">Фотографий пока нет. Добавь первую запись выше.</div>'}
+    </section>`;
 }
 
 function getNextOccurrence(item) {
@@ -517,7 +625,9 @@ function render() {
           ? renderDay()
           : currentPage === 'events'
             ? renderEvents()
-            : `
+            : currentPage === 'photos'
+              ? renderPhotos()
+              : `
               <section class="welcome">
                 <div>
                   <h2>Хорошего дня!</h2>
@@ -652,6 +762,73 @@ function render() {
       await loadEntries();
       render();
     });
+  } else if (currentPage === 'photos') {
+    document.querySelector('#photo-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const data = new FormData(form);
+      const files = Array.from(data.getAll('photos')).filter(file => file instanceof File && file.size);
+
+      if (!files.length) {
+        alert('Выбери хотя бы одну фотографию.');
+        return;
+      }
+
+      const submitButton = form.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      submitButton.textContent = 'Загрузка...';
+
+      const uploadedPaths = [];
+
+      try {
+        for (const file of files) {
+          const blob = await compressPhoto(file);
+          const path = `${user.id}/${crypto.randomUUID()}.webp`;
+
+          const { error: uploadError } = await supabase.storage
+            .from('planner-photos')
+            .upload(path, blob, {
+              contentType: 'image/webp',
+              upsert: false
+            });
+
+          if (uploadError) {
+            throw new Error(`Не удалось загрузить «${file.name}»: ${uploadError.message}`);
+          }
+
+          uploadedPaths.push(path);
+
+          const title = String(data.get('title') || '').trim();
+          const body = String(data.get('body') || '').trim();
+
+          const { error: insertError } = await supabase.from('planner_entries').insert({
+            user_id: user.id,
+            section: 'photos',
+            title: title || file.name.replace(/\.[^.]+$/, ''),
+            entry_date: data.get('entry_date') || localDate(),
+            content: {
+              kind: 'photo',
+              path,
+              body,
+              originalName: file.name
+            }
+          });
+
+          if (insertError) {
+            await supabase.storage.from('planner-photos').remove([path]);
+            uploadedPaths.pop();
+            throw new Error(`Файл загружен, но запись не сохранилась: ${insertError.message}`);
+          }
+        }
+
+        await loadEntries();
+        render();
+      } catch (error) {
+        alert(error.message || 'Не удалось загрузить фотографии.');
+        submitButton.disabled = false;
+        submitButton.textContent = 'Загрузить фотографии';
+      }
+    });
   } else {
     document.querySelector('#entry-form').addEventListener('submit', async e => {
       e.preventDefault();
@@ -676,6 +853,20 @@ function render() {
     button.addEventListener('click', async () => {
       if (!confirm('Удалить эту запись?')) return;
 
+      const item = entries.find(entry => entry.id === button.dataset.delete);
+      if (!item) return;
+
+      if (item.section === 'photos' && item.content?.path) {
+        const { error: storageError } = await supabase.storage
+          .from('planner-photos')
+          .remove([item.content.path]);
+
+        if (storageError) {
+          alert('Не удалось удалить фотографию из хранилища: ' + storageError.message);
+          return;
+        }
+      }
+
       const { error } = await supabase.from('planner_entries')
         .delete()
         .eq('id', button.dataset.delete);
@@ -695,6 +886,7 @@ async function loadEntries() {
 
   if (error) throw error;
   entries = data || [];
+  await loadPhotoUrls();
 }
 
 supabase.auth.onAuthStateChange(async (_event, session) => {

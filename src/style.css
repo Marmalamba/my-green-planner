@@ -1,4 +1,3 @@
-
 :root {
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #263b2b;
@@ -868,6 +867,7 @@ textarea {
     grid-column: auto;
   }
 }
+
 /* Выравнивание содержимого полей по левому краю */
 
 input,
@@ -980,26 +980,27 @@ input[type="time"]::-webkit-date-and-time-value {
     grid-column: auto;
   }
 }
+
 /* Цвет блока «План на сегодня» на компьютере */
 
 @media (min-width: 801px) {
   .compact-progress {
-  background: #78994f;
-  border-color: #78994f;
-}
+    background: #78994f;
+    border-color: #78994f;
+  }
 
-.compact-progress .section-head h2,
-.compact-progress .section-head span {
-  color: #ffffff;
-}
+  .compact-progress .section-head h2,
+  .compact-progress .section-head span {
+    color: #ffffff;
+  }
 
-.compact-progress .progress-track {
-  background: #a5bd7d;
-}
+  .compact-progress .progress-track {
+    background: #a5bd7d;
+  }
 
-.compact-progress .progress-fill {
-  background: #f0f5df;
-}
+  .compact-progress .progress-fill {
+    background: #f0f5df;
+  }
 }
 
 @media (max-width: 800px) {
@@ -1019,8 +1020,9 @@ input[type="time"]::-webkit-date-and-time-value {
 
   .compact-progress .progress-fill {
     background: #f0f5df;
+  }
 }
-}
+
 @media (max-width: 800px) {
   body .compact-progress {
     background: #78994f !important;
@@ -1038,5 +1040,105 @@ input[type="time"]::-webkit-date-and-time-value {
 
   body .compact-progress .progress-fill {
     background: #f0f5df !important;
+  }
+}
+
+/* Фотодневник */
+
+.photo-help {
+  margin: 9px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.photo-panel .entry-form {
+  margin-top: 16px;
+}
+
+.photo-panel input[type="file"] {
+  padding: 9px;
+  background: #fbfcf7;
+}
+
+.photo-gallery-section {
+  padding-top: 20px;
+}
+
+.photo-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.photo-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: #fbfcf7;
+}
+
+.photo-card > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--surface-soft);
+}
+
+.photo-unavailable {
+  display: grid;
+  min-height: 150px;
+  place-items: center;
+  padding: 15px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+}
+
+.photo-card-info {
+  padding: 12px;
+}
+
+.photo-card-info small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.photo-card-info h3 {
+  margin: 7px 0;
+  color: var(--green-deep);
+  font-size: 13px;
+}
+
+.photo-card-info p {
+  margin: 7px 0 12px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.photo-card-info .delete {
+  margin-top: 8px;
+}
+
+@media (max-width: 800px) {
+  .photo-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .photo-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .photo-card > img {
+    aspect-ratio: 4 / 3;
   }
 }

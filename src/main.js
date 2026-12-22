@@ -171,7 +171,7 @@ function renderAuth(message = '') {
   app.innerHTML = `
     <main class="auth-wrap">
       <section class="auth-card">
-        <img class="brand-mark" src="/eto-plan-icon.png" alt="Кролик — маскот приложения" style="object-fit: cover; padding: 0;">
+        src="/eto-plan-icon.png"
         <h1>Здесь и сейчас</h1>
         <p class="eyebrow">Замечай важное. Сохраняй своё.</p>
         <p class="muted">Войди, чтобы открыть свои записи с любого устройства.</p>
@@ -482,7 +482,7 @@ function render() {
     <div class="app-shell">
       <aside class="sidebar">
         <div class="brand">
-          <img class="brand-mark" src="/eto-plan-icon.png" alt="Кролик — маскот приложения" style="object-fit: cover; padding: 0;">
+          src="/eto-plan-icon.png"
           <div>
             <b>Здесь и сейчас</b>
             <small>Замечай важное. Сохраняй своё.</small>

@@ -1066,19 +1066,32 @@ input[type="time"]::-webkit-date-and-time-value {
   padding-top: 20px;
 }
 
+/* Горизонтальная лента фотографий */
+
 .photo-gallery {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
   gap: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 12px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
 }
 
 .photo-card {
+  flex: 0 0 240px;
+  width: 240px;
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 13px;
   background: #fbfcf7;
+  scroll-snap-align: start;
 }
+
+/* Миниатюра открывается по нажатию */
 
 .photo-open {
   display: block;
@@ -1089,12 +1102,12 @@ input[type="time"]::-webkit-date-and-time-value {
   cursor: zoom-in;
 }
 
-.photo-card > .photo-open img {
+.photo-card .photo-open img {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 420px;
-  object-fit: contain;
+  height: 180px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
   background: var(--surface-soft);
 }
 
@@ -1109,6 +1122,8 @@ input[type="time"]::-webkit-date-and-time-value {
   font-size: 12px;
 }
 
+/* Дата и заметка */
+
 .photo-card-info {
   padding: 12px;
 }
@@ -1118,8 +1133,14 @@ input[type="time"]::-webkit-date-and-time-value {
   font-size: 10px;
 }
 
+.photo-card-info h3 {
+  margin: 7px 0;
+  color: var(--green-deep);
+  font-size: 13px;
+}
+
 .photo-card-info p {
-  margin: 8px 0 12px;
+  margin: 7px 0 12px;
   color: var(--muted);
   font-size: 11px;
   line-height: 1.5;
@@ -1131,22 +1152,37 @@ input[type="time"]::-webkit-date-and-time-value {
   margin-top: 8px;
 }
 
+/* Размер карточек на планшетах */
+
 @media (max-width: 800px) {
   .photo-gallery {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
+
+  .photo-card {
+    flex-basis: 220px;
+    width: 220px;
+  }
+
+  .photo-card .photo-open img {
+    height: 165px;
+  }
 }
+
+/* Размер карточек на телефонах */
 
 @media (max-width: 480px) {
-  .photo-gallery {
-    grid-template-columns: minmax(0, 1fr);
+  .photo-card {
+    flex-basis: 210px;
+    width: 210px;
   }
 
-  .photo-card > .photo-open img {
-    max-height: 65vh;
+  .photo-card .photo-open img {
+    height: 158px;
   }
 }
+
+/* Полноэкранный просмотр */
 
 .photo-viewer {
   position: fixed;

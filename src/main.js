@@ -1,3 +1,4 @@
+
 import { createClient } from '@supabase/supabase-js';
 import './style.css';
 
@@ -88,31 +89,50 @@ async function compressPhoto(file) {
     throw new Error('GIF пока не поддерживается. Выбери JPG, PNG или WebP.');
   }
 
-  const image = await createImageBitmap(file);
-  const maxSide = 1600;
-  const scale = Math.min(1, maxSide / Math.max(image.width, image.height));
-  const canvas = document.createElement('canvas');
+  let image;
+  let objectUrl = '';
 
-  canvas.width = Math.max(1, Math.round(image.width * scale));
-  canvas.height = Math.max(1, Math.round(image.height * scale));
+  try {
+    try {
+      image = await createImageBitmap(file);
+    } catch {
+      objectUrl = URL.createObjectURL(file);
+      image = await new Promise((resolve, reject) => {
+        const element = new Image();
+        element.onload = () => resolve(element);
+        element.onerror = () => reject(new Error('Телефон не смог открыть этот формат фотографии. Попробуй сохранить фото как JPG.'));
+        element.src = objectUrl;
+      });
+    }
 
-  const context = canvas.getContext('2d');
-  if (!context) {
-    image.close();
-    throw new Error('Не удалось обработать изображение в браузере.');
+    const width = image.width || image.naturalWidth;
+    const height = image.height || image.naturalHeight;
+    const maxSide = 1200;
+    const scale = Math.min(1, maxSide / Math.max(width, height));
+    const canvas = document.createElement('canvas');
+
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+
+    const context = canvas.getContext('2d');
+    if (!context) {
+      throw new Error('Не удалось обработать изображение в браузере.');
+    }
+
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(result => {
+        if (result) resolve(result);
+        else reject(new Error('Не удалось сжать фотографию.'));
+      }, 'image/webp', 0.72);
+    });
+
+    return blob;
+  } finally {
+    if (image && typeof image.close === 'function') image.close();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
   }
-
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  image.close();
-
-  const blob = await new Promise((resolve, reject) => {
-    canvas.toBlob(result => {
-      if (result) resolve(result);
-      else reject(new Error('Не удалось сжать фотографию.'));
-    }, 'image/webp', 0.78);
-  });
-
-  return blob;
 }
 
 async function loadPhotoUrls() {
@@ -151,11 +171,8 @@ function renderPhotos() {
         <label>Дата
           <input name="entry_date" type="date" value="${localDate()}" required>
         </label>
-        <label>Подпись
-          <input name="title" maxlength="180" placeholder="Например, прогулка в парке">
-        </label>
-        <label>Заметка
-          <textarea name="body" rows="2" placeholder="Что хочется сохранить об этом дне?"></textarea>
+        <label>Краткая заметка
+          <textarea name="body" rows="2" maxlength="500" placeholder="Что хочется сохранить об этом дне?"></textarea>
         </label>
         <p class="photo-help">Можно выбрать несколько фотографий. Каждая будет сохранена отдельной записью.</p>
         <button class="primary" type="submit">Загрузить фотографии</button>
@@ -172,11 +189,12 @@ function renderPhotos() {
             ${photos.map(item => `
               <article class="photo-card">
                 ${photoUrls[item.id]
-                  ? `<img src="${photoUrls[item.id]}" alt="${escapeHtml(item.title || 'Фотография из дневника')}" loading="lazy">`
+                  ? `<button class="photo-open" type="button" data-photo-id="${item.id}" aria-label="Открыть фотографию">
+                      <img src="${photoUrls[item.id]}" alt="Фотография из дневника" loading="lazy" decoding="async">
+                    </button>`
                   : '<div class="photo-unavailable">Фотография временно недоступна</div>'}
                 <div class="photo-card-info">
                   <small>${escapeHtml(formatShortDate(item.entry_date))}</small>
-                  ${item.title ? `<h3>${escapeHtml(item.title)}</h3>` : ''}
                   ${item.content?.body ? `<p>${escapeHtml(item.content.body)}</p>` : ''}
                   <button class="delete" data-delete="${item.id}" aria-label="Удалить фотографию">Удалить</button>
                 </div>
@@ -185,6 +203,43 @@ function renderPhotos() {
           </div>`
         : '<div class="empty">Фотографий пока нет. Добавь первую запись выше.</div>'}
     </section>`;
+}
+
+function openPhotoViewer(url) {
+  const overlay = document.createElement('div');
+  overlay.className = 'photo-viewer';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-modal', 'true');
+  overlay.setAttribute('aria-label', 'Просмотр фотографии');
+
+  const image = document.createElement('img');
+  image.src = url;
+  image.alt = 'Фотография из фотодневника';
+
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.className = 'photo-viewer-close';
+  closeButton.textContent = '×';
+  closeButton.setAttribute('aria-label', 'Закрыть просмотр');
+
+  const close = () => {
+    overlay.remove();
+    document.removeEventListener('keydown', onKeyDown);
+  };
+
+  const onKeyDown = event => {
+    if (event.key === 'Escape') close();
+  };
+
+  closeButton.addEventListener('click', close);
+  overlay.addEventListener('click', event => {
+    if (event.target === overlay) close();
+  });
+
+  overlay.append(image, closeButton);
+  document.body.append(overlay);
+  document.addEventListener('keydown', onKeyDown);
+  closeButton.focus();
 }
 
 function getNextOccurrence(item) {
@@ -670,6 +725,13 @@ function render() {
       </main>
     </div>`;
 
+  document.querySelectorAll('[data-photo-id]').forEach(button => {
+    button.addEventListener('click', () => {
+      const url = photoUrls[button.dataset.photoId];
+      if (url) openPhotoViewer(url);
+    });
+  });
+
   document.querySelectorAll('[data-page]').forEach(button => {
     button.addEventListener('click', () => {
       currentPage = button.dataset.page;
@@ -778,8 +840,6 @@ function render() {
       submitButton.disabled = true;
       submitButton.textContent = 'Загрузка...';
 
-      const uploadedPaths = [];
-
       try {
         for (const file of files) {
           const blob = await compressPhoto(file);
@@ -796,27 +856,22 @@ function render() {
             throw new Error(`Не удалось загрузить «${file.name}»: ${uploadError.message}`);
           }
 
-          uploadedPaths.push(path);
-
-          const title = String(data.get('title') || '').trim();
           const body = String(data.get('body') || '').trim();
 
           const { error: insertError } = await supabase.from('planner_entries').insert({
             user_id: user.id,
             section: 'photos',
-            title: title || file.name.replace(/\.[^.]+$/, ''),
+            title: '',
             entry_date: data.get('entry_date') || localDate(),
             content: {
               kind: 'photo',
               path,
-              body,
-              originalName: file.name
+              body
             }
           });
 
           if (insertError) {
             await supabase.storage.from('planner-photos').remove([path]);
-            uploadedPaths.pop();
             throw new Error(`Файл загружен, но запись не сохранилась: ${insertError.message}`);
           }
         }
